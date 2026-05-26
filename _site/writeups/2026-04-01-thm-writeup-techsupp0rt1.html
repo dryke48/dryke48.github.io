@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+
+<!--
+  portfolYOU Jekyll theme by yousinix
+  Free for personal and commercial use under the MIT license
+  https://github.com/yousinix/portfolYOU
+-->
+
+<html lang="en" class="h-100">
+
+<head>
+
+  
+  
+  
+
+  
+
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tech_Supp0rt: 1 - TryHackMe">
+  <meta property="og:description" content="Cybersecurity Researcher, Pentester and Developer.">
+  <meta property="og:image" content="/assets/images/profile.png">
+
+  <title>Tech_Supp0rt: 1 - TryHackMe</title>
+  <meta name="description" content="Cybersecurity Researcher, Pentester and Developer.">
+
+  <link rel="shortcut icon" type="image/x-icon" href="/assets/favicon.ico">
+
+  <!-- Theme style -->
+  <script src="/assets/js/theme.js"></script>
+
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+  <!-- Bootstrap CSS CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+
+  <!-- Animate CSS CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+</head>
+
+
+<body class="h-100 d-flex flex-column">
+
+  <main class="flex-shrink-0 container mt-5">
+    <nav class="navbar navbar-expand-lg navbar-themed">
+
+  <a class="navbar-brand" href="/"><h5><b>Dryke</b></h5></a>
+
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+    <i class="fas fa-1x fa-bars text-themed"></i>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+    <div class="navbar-nav ml-auto"><a class="nav-item nav-link active" href="/writeups/">Writeups</a>
+
+      <a class="nav-item nav-link " href="/about/">About Me</a>
+
+      
+
+      <a class="nav-item nav-link" href="https://github.com/dryke48" target="_blank">
+        <i class="fab fa-github"></i>
+      </a>
+
+      <span id="theme-toggler" class="nav-item nav-link" role="button" onclick="toggleTheme()"></span>
+    </div>
+  </div>
+
+</nav>
+
+    <div class="col-lg-10 mx-auto mt-5 markdown-body">
+  <div class="writeup-header mb-4">
+
+  <h1>Tech_Supp0rt: 1 - TryHackMe</h1>
+
+  
+    <p class="text-muted">
+      <i class="far fa-calendar"></i>
+      01/04/2026
+    </p>
+  
+
+  
+    <div class="mb-2">
+      
+        <span class="badge bg-primary">
+          TryHackMe
+        </span>
+      
+    </div>
+  
+
+  
+    <div class="mb-3">
+      
+        <span class="badge bg-secondary">
+          Linux
+        </span>
+      
+        <span class="badge bg-secondary">
+          Subrion
+        </span>
+      
+        <span class="badge bg-secondary">
+          RCE
+        </span>
+      
+        <span class="badge bg-secondary">
+          SMB
+        </span>
+      
+        <span class="badge bg-secondary">
+          WebShell
+        </span>
+      
+        <span class="badge bg-secondary">
+          Credential Reuse
+        </span>
+      
+    </div>
+  
+
+</div>
+
+<div class="writeup-content">
+  <p><img src="/assets/images/thm-writeup-techsupp0rt1/techsupp0rt1_logo.png" alt="Logo Máquina Tech_Supp0rt: 1" /></p>
+
+<p>Para resolver <strong><em>Tech_Supp0rt: 1</em></strong> realizamos un reconocimiento inicial identificando servicios <strong><em>SMB, HTTP y SSH</em></strong>. Tras enumerar SMB, se obtuvieron credenciales cifradas que fueron descifradas. Posteriormente, se identificó un <strong><em>CMS Subrion</em></strong> vulnerable a RCE, permitiendo obtener acceso al sistema. Finalmente, se escalaron privilegios hasta <code class="language-plaintext highlighter-rouge">root</code> aprovechando permisos sudo sobre el binario <code class="language-plaintext highlighter-rouge">iconv</code>.</p>
+
+<h2 id="reconocimiento">Reconocimiento</h2>
+
+<p>Primero, realizamos un escaneo con Nmap para descubrir los puertos y servicios que están expuestos en la máquina.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-p-</span> <span class="nt">--open</span> <span class="nt">-sVC</span> <span class="nt">--min-rate</span> 5000 <span class="nt">-n</span> <span class="nt">-Pn</span> &lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/scanPorts.png" alt="Escaneo puertos Nmap" /></p>
+
+<p>Como podemos ver, nos ha reportado varios puertos abiertos; el puerto 22 SSH, el puerto 80 HTTP y los puertos 139/445 de SMB (nos permiten compartir archivos por red).</p>
+
+<h2 id="enumeración">Enumeración</h2>
+
+<p>Una vez hemos comprobado qué puertos están abiertos y que se está ejecutando en ellos, vamos a indagar más.</p>
+
+<p>Primero, el puerto 22 SSH es un protocolo que nos permite entablar una conexión remota con la máquina víctima proporcionándonos una shell, pero no podemos acceder ya que necesitamos credenciales válidas.</p>
+
+<p>Segundo, los puertos 139 / 445 de SMB nos permite acceder a archivos que ha compartido por red la máquina víctima. Si accedemos a dichos recursos sin credenciales, podemos encontrar una carpeta llamada <code class="language-plaintext highlighter-rouge">websvr</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>smbclient <span class="nt">-L</span> //&lt;IP victima&gt;/ <span class="nt">-N</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/smbRecursos.png" alt="SMB Recursos" /></p>
+
+<p>Si accedemos a dicha carpeta compartida, podemos ver un archivo llamado <code class="language-plaintext highlighter-rouge">enter.txt</code>. Nos lo podemos descargar para más tarde mirar su contenido.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>smbclient //&lt;IP victima&gt;/websvr <span class="nt">-N</span>
+
+<span class="nb">ls
+
+</span>get enter.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/smbDescargaRecurso.png" alt="SMB Descarga Recurso" /></p>
+
+<p>Podemos ver unas posibles credenciales de <code class="language-plaintext highlighter-rouge">admin</code>, pero están cifradas.</p>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/archivoEnterCredenciales.png" alt="Archivo Enter Credenciales" /></p>
+
+<p>Con la ayuda de herramientas podemos intentar descifrarlas, como es la herramienta cyberchef. Si introducimos las credenciales y aplicamos el módulo <code class="language-plaintext highlighter-rouge">magic</code>, esto nos permite que dicha herramienta lo descifre automáticamente sin especificar que algoritmo de cifrado está utilizando, ya que podría ser un conjunto de algoritmos de cifrado y tardaríamos demasiado.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://gchq.github.io/CyberChef/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/cyberchefCredenciales.png" alt="Cyberchef Credenciales" /></p>
+
+<p>Cyberchef nos ha dado la contraseña descifrada: <code class="language-plaintext highlighter-rouge">admin:Scam2021</code>, se trataba de un cifrado de 3 niveles; <strong><em>base58, base32 y base64</em></strong>. Con esto tenemos unas posibles credenciales de la máquina víctima. Os adelanto que estas credenciales no permiten acceder por el protocolo SSH.</p>
+
+<p>Y por último, el puerto 80 HTTP está corriendo un servidor Apache. Si accedemos mediante el navegador a dicho servicio, podemos ver la página por defecto de Apache.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/accesoApache.png" alt="Acceso Apache" /></p>
+
+<p>Ya que no nos muestra nada importante ni hay una vía de ataque clara, vamos a hacer descubrimientos de directorios/archivos en el servidor. Para ello, utilizaremos la herramienta Gobuster que nos reportará que directorios válidos podemos acceder.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gobuster <span class="nb">dir</span> <span class="nt">-w</span> /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt <span class="nt">-u</span> http://&lt;IP victima&gt;/ <span class="nt">-t</span> 100 <span class="nt">-x</span> txt,php,html
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/gobusterApache.png" alt="Enumerar Gobuster Apache" /></p>
+
+<p>Nos ha reportado varios directorios/archivos accesibles, los más destacables son; <strong><em>/wordpress, /test</em></strong>. Si accedemos a <code class="language-plaintext highlighter-rouge">/wordpress</code>, podemos ver que se ha desplegado el CMS WordPress en dicha ruta.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/wordpress/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/directorioWordPress.png" alt="Directorio WordPress" /></p>
+
+<p>Investigando WordPress, vemos que contiene las rutas típicas: <code class="language-plaintext highlighter-rouge">wp-admin, wp-content, etc.</code>. Al hacer intentos de ataques por diccionario, buscar CVEs para dicha versión, no he encontrado ninguna vía potencial para comprometer WordPress.</p>
+
+<p>Luego, tenemos el directorio <code class="language-plaintext highlighter-rouge">/test</code> que al acceder nos muestra una página de Microsoft con diferentes <strong><em>pop-ups</em></strong> de alertas de <strong><em>Windows Firewall</em></strong>.</p>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/directorioTest.png" alt="Directorio Test" /></p>
+
+<p>En dicho directorio, aunque apliquemos los atributos <code class="language-plaintext highlighter-rouge">display: none;</code> en los diferentes pop-ups, no podemos sacar nada en claro. Tampoco es una vía directa para comprometer dicha máquina.</p>
+
+<p>En este caso, vamos a volver a nuestros pasos para analizar todos los datos que hemos recogido. Si recordamos el archivo <code class="language-plaintext highlighter-rouge">enter.txt</code> que descargamos, podemos ver que en su contenido hace referencia hacia el sito web <strong><em>/subrion</em></strong>, pero que solo es accesible por su panel.</p>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/archivoEnterSubrion.png" alt="Archivo Enter Subrion" /></p>
+
+<p>Si investigamos sobre <strong><em>Subrion</em></strong>: <code class="language-plaintext highlighter-rouge">"Subrion es un CMS open-source modular basado en PHP/MySQL diseñado para escalar desde blogs hasta portales corporativos."</code>. Si interpretamos lo que dice en el archivo <code class="language-plaintext highlighter-rouge">enter.txt</code>, podemos acceder al panel de administración de <strong><em>Subrion</em></strong> en la ruta <code class="language-plaintext highlighter-rouge">/subrion/panel</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/subrion/panel/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/panelSubrion.png" alt="Panel Subrion" /></p>
+
+<p>Como podemos ver, es una página que nos permite loguearnos para acceder al panel de administración de <strong><em>Subrion</em></strong> y la versión es <strong><em>Subrion 4.2.1</em></strong>. Si investigamos dicha versión, podemos llegar a la conclusión de que es vulnerable a RCE mediante una webShell, dicha vulnerabilidad es el <strong><em>CVE-2018-19422</em></strong>.</p>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/cveSubrion.png" alt="CVE Subrion" /></p>
+
+<h2 id="explotación">Explotación</h2>
+
+<p>Teniendo todos los datos que hemos enumerado en la fase anterior, vamos a intentar acceder a dicho panel de administración de <strong><em>Subrion</em></strong>. Si probamos las credenciales que hemos obtenido (<code class="language-plaintext highlighter-rouge">admin:Scam2021</code>), son credenciales válidas y podemos acceder a dicho panel.</p>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/panelSubrionAccesible.png" alt="Panel Subrion Accesible" /></p>
+
+<p>Ahora que tenemos acceso, vamos a explotar dicha vulnerabilidad identificada con el <strong><em>CVE-2018-19422</em></strong>. Para ello, obtenemos el script que nos proporciona <strong><em>db-exploit</em></strong>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>searchsploit Subrion 4.2.1
+
+<span class="nb">cp</span> /usr/share/exploitdb/exploits/php/webapps/49876.py <span class="nb">.</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/searchsploitSubrion.png" alt="Searchsploit Subrion" /></p>
+
+<p>Una vez tenemos el script que nos permite entablar una webShell, solo debemos de ejecutarlo. Para ello, es necesario las credenciales que hemos obtenido y comprobado anteriormente.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3 49876.py <span class="nt">-u</span> http://&lt;IP victima&gt;/subrion/panel/ <span class="nt">-l</span> admin <span class="nt">-p</span> Scam2021
+
+<span class="nb">whoami</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/webShellSubrion.png" alt="WebShell Subrion" /></p>
+
+<p>Como podemos ver, tenemos acceso a una webShell con los permisos del usuario <code class="language-plaintext highlighter-rouge">www-data</code>.</p>
+
+<p>En este punto, lo que buscamos es entablar una shell completamente interactiva. Analizando la máquina, podemos encontrar los archivos de configuración de wordpress en la ruta <code class="language-plaintext highlighter-rouge">/var/www/html/wordpress</code>. En esta ruta se encuentra el archivo llamado <code class="language-plaintext highlighter-rouge">wp-config.php</code>, donde se almacenan ciertas credenciales para que WordPress pueda acceder a dichos servicios.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> /var/www/html/wordpress
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/webShellRutaWordPress.png" alt="WebShell Ruta WordPress" /></p>
+
+<p>Al mostrar su contenido, podemos ver que contiene ciertas credenciales para acceder al servicio MySQL (<code class="language-plaintext highlighter-rouge">support:ImAScammerLOL!123!</code>), pero no podemos acceder de ninguna manera al servicio ya que estamos en una webShell y la máquina no expone ningún puerto para acceder a la base de datos.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /var/www/html/wordpress/wp-config.php
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/webShellCredencialesMySQL.png" alt="WebShell Credenciales MySQL" /></p>
+
+<p>Al tener una contraseña, podemos pensar que es posible que hayan reutilizado la contraseña, para ello vamos a identificar los usuarios existente que permitan abrir una shell.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /etc/passwd | <span class="nb">grep </span>bash
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/webShellUsuarios.png" alt="WebShell Usuario Existentes" /></p>
+
+<p>Tenemos dos usuarios posibles; <code class="language-plaintext highlighter-rouge">root</code> y <code class="language-plaintext highlighter-rouge">scamsite</code>. Si probamos a acceder mediante el puerto 22 SSH, con estos dos usuarios y la contraseña <code class="language-plaintext highlighter-rouge">ImAScammerLOL!123!</code>, podemos ver que hemos accedido mediante las credenciales <code class="language-plaintext highlighter-rouge">scamsite:ImAScammerLOL!123!</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh scamsite@&lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/accesoSSH.png" alt="SSH Acceso" /></p>
+
+<h2 id="post-explotación">Post-explotación</h2>
+
+<p>Ahora que tenemos acceso a la máquina víctima, solo debemos de elevar privilegios hacia el usuario <code class="language-plaintext highlighter-rouge">root</code>. Analizando un poco más la máquina, podemos ver que tenemos permisos de <code class="language-plaintext highlighter-rouge">sudo</code> en el binario <code class="language-plaintext highlighter-rouge">/usr/bin/iconv</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-l</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/sudoPermisos.png" alt="Sudo Permisos" /></p>
+
+<p>Investigando si podemos ejecutar una shell con los permisos de sudo (<code class="language-plaintext highlighter-rouge">root</code>), llegamos a la conclusión de que tenemos acceso a lectura y escritura de cualquier archivo del sistema. En la siguiente página llamada <strong><em>GTFOBins</em></strong>, podemos ver los payloads que se puede utilizar para lectura o escritura.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://gtfobins.org/gtfobins/iconv/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/gtfobinsIconv.png" alt="GTFOBins iconv" /></p>
+
+<p>Para ganar acceso <code class="language-plaintext highlighter-rouge">root</code>, podemos crear un par de claves para el servidor SSH y una vez añadida la clave pública en el archivo <code class="language-plaintext highlighter-rouge">/root/.ssh/authorized_keys</code> podemos conectarnos por SSH con la clave privada (que nos compartiremos).</p>
+
+<p>Para ello, primero vamos a crear el par de claves en la máquina víctima.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-t</span> rsa <span class="nt">-b</span> 4096
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/crearParClaves.png" alt="Crear Par Claves" /></p>
+
+<p>Una vez creadas, se almacenan en el directorio <code class="language-plaintext highlighter-rouge">/home/scamsite/.ssh</code>. Vamos a escribir en el archivo <code class="language-plaintext highlighter-rouge">/root/.ssh/authorized_keys</code> la clave pública para validar el par de claves y que podamos conectarnos.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="si">$(</span><span class="nb">cat</span> /home/scamsite/.ssh/id_rsa.pub<span class="si">)</span> | <span class="nb">sudo </span>iconv <span class="nt">-f</span> 8859_1 <span class="nt">-t</span> 8859_1 <span class="nt">-o</span> /root/.ssh/authorized_keys
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/escrituraAuthorized_keys.png" alt="Escitura authorized_keys" /></p>
+
+<p>Ahora, copiamos la clave privada y la almacenamos en nuestra máquina atacante para más tarde acceder.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> .ssh/id_rsa
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/archivoClavePrivada.png" alt="Archivo Clave Privada" /></p>
+
+<p>Creamos el archivo para la clave privada con el mismo contenido del archivo <code class="language-plaintext highlighter-rouge">id_rsa</code> que hemos visto anteriormente.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nano id_rsa
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/crearArchivoClavePrivada.png" alt="Crear Archivo Clave Privada" /></p>
+
+<p>Modificamos los permisos a unos adecuados para que sea válida la clave privada.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>600 id_rsa
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/modificarPermisosClavePrivada.png" alt="Modificar Permisos Clave Privada" /></p>
+
+<p>Accedemos mediante el usuario <code class="language-plaintext highlighter-rouge">root</code> proporcionando la clave privada por SSH.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-i</span> id_rsa root@&lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/shellRoot.png" alt="Shell Root" /></p>
+
+<p>Por último, ya podemos acceder a la flag de root (<code class="language-plaintext highlighter-rouge">851b8233a8c09400ec30651bd1529bf1ed02790b</code>) en el directorio (<code class="language-plaintext highlighter-rouge">/root/root.txt</code>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>iconv <span class="nt">-f</span> 8859_1 <span class="nt">-t</span> 8859_1 /root/root.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-techsupp0rt1/flagRoot.png" alt="Flag Root" /></p>
+
+<h2 id="conclusión">Conclusión</h2>
+
+<p>En esta máquina se identificaron múltiples servicios expuestos, incluyendo <strong><em>SMB, HTTP y SSH</em></strong>. Durante la enumeración de SMB se obtuvieron credenciales cifradas que, tras ser descifradas, permitieron el acceso a un panel de administración del <strong><em>CMS Subrion</em></strong>. Se identificó una vulnerabilidad RCE (<strong><em>CVE-2018-19422</em></strong>), que permitió obtener una webShell en el sistema. Posteriormente, se aprovecharon credenciales encontradas en archivos de configuración para acceder mediante SSH. Finalmente, se escalaron privilegios hasta <code class="language-plaintext highlighter-rouge">root</code> aprovechando permisos sudo sobre el binario iconv.</p>
+
+</div>
+
+</div>
+  </main>
+  <footer class="mt-auto py-3 text-center">
+
+  <small class="text-muted mb-2">
+    <i class="fas fa-code"></i> with <i class="fas fa-heart"></i>
+    by <strong>Dryke</strong>
+  </small>
+
+  <div class="container-fluid justify-content-center"><a class="social mx-1"  href="mailto:sergiogonzaleznoria48@gmail.com"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#db4437'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fas fa-envelope fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.github.com/dryke48"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#333333'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-github fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.linkedin.com/in/sergio-gonzalez-noria"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#007bb5'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-linkedin-in fa-1x"></i>
+    </a>
+
+</div><small id="attribution">
+    theme <a href="https://github.com/yousinix/portfolYOU">portfolYOU</a>
+  </small>
+
+</footer>
+
+  
+  <!-- GitHub Buttons -->
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+<!-- jQuery CDN -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+<!-- Popper.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.6/umd/popper.min.js"></script>
+
+<!-- Bootstrap JS CDN -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<!-- wow.js CDN & Activation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.js"></script>
+<script> new WOW().init(); </script>
+
+<!-- Initialize all tooltips -->
+<script>
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+})
+</script>
+</body>
+
+</html>

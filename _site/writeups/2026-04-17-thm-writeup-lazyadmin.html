@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<!--
+  portfolYOU Jekyll theme by yousinix
+  Free for personal and commercial use under the MIT license
+  https://github.com/yousinix/portfolYOU
+-->
+
+<html lang="en" class="h-100">
+
+<head>
+
+  
+  
+  
+
+  
+
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LazyAdmin - TryHackMe">
+  <meta property="og:description" content="Cybersecurity Researcher, Pentester and Developer.">
+  <meta property="og:image" content="/assets/images/profile.png">
+
+  <title>LazyAdmin - TryHackMe</title>
+  <meta name="description" content="Cybersecurity Researcher, Pentester and Developer.">
+
+  <link rel="shortcut icon" type="image/x-icon" href="/assets/favicon.ico">
+
+  <!-- Theme style -->
+  <script src="/assets/js/theme.js"></script>
+
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+  <!-- Bootstrap CSS CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+
+  <!-- Animate CSS CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+</head>
+
+
+<body class="h-100 d-flex flex-column">
+
+  <main class="flex-shrink-0 container mt-5">
+    <nav class="navbar navbar-expand-lg navbar-themed">
+
+  <a class="navbar-brand" href="/"><h5><b>Dryke</b></h5></a>
+
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+    <i class="fas fa-1x fa-bars text-themed"></i>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+    <div class="navbar-nav ml-auto"><a class="nav-item nav-link active" href="/writeups/">Writeups</a>
+
+      <a class="nav-item nav-link " href="/about/">About Me</a>
+
+      
+
+      <a class="nav-item nav-link" href="https://github.com/dryke48" target="_blank">
+        <i class="fab fa-github"></i>
+      </a>
+
+      <span id="theme-toggler" class="nav-item nav-link" role="button" onclick="toggleTheme()"></span>
+    </div>
+  </div>
+
+</nav>
+
+    <div class="col-lg-10 mx-auto mt-5 markdown-body">
+  <div class="writeup-header mb-4">
+
+  <h1>LazyAdmin - TryHackMe</h1>
+
+  
+    <p class="text-muted">
+      <i class="far fa-calendar"></i>
+      17/04/2026
+    </p>
+  
+
+  
+    <div class="mb-2">
+      
+        <span class="badge bg-primary">
+          TryHackMe
+        </span>
+      
+    </div>
+  
+
+  
+    <div class="mb-3">
+      
+        <span class="badge bg-secondary">
+          Linux
+        </span>
+      
+        <span class="badge bg-secondary">
+          CMS
+        </span>
+      
+        <span class="badge bg-secondary">
+          SweetRice
+        </span>
+      
+        <span class="badge bg-secondary">
+          Information Disclosure
+        </span>
+      
+        <span class="badge bg-secondary">
+          Password Cracking
+        </span>
+      
+        <span class="badge bg-secondary">
+          File Upload
+        </span>
+      
+        <span class="badge bg-secondary">
+          RCE
+        </span>
+      
+        <span class="badge bg-secondary">
+          Reverse Shell
+        </span>
+      
+        <span class="badge bg-secondary">
+          Sudo
+        </span>
+      
+    </div>
+  
+
+</div>
+
+<div class="writeup-content">
+  <p><img src="/assets/images/thm-writeup-lazyadmin/lazyadmin_logo.png" alt="Logo Máquina LazyAdmin" /></p>
+
+<p>Para resolver LazyAdmin se realizó un reconocimiento inicial identificando servicios SSH y HTTP. Durante la enumeración se descubrió un backup accesible del CMS <strong><em>SweetRice</em></strong> que contenía credenciales hasheadas, las cuales fueron crackeadas para obtener acceso al panel administrativo. Finalmente, se explotó una vulnerabilidad de subida de archivos para obtener una reverse shell y se escalaron privilegios mediante un script ejecutado con <code class="language-plaintext highlighter-rouge">sudo</code>.</p>
+
+<h2 id="reconocimiento">Reconocimiento</h2>
+
+<p>Primero, realizamos un escaneo con Nmap para descubrir los puertos y servicios que están expuestos en la máquina.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-p-</span> <span class="nt">--open</span> <span class="nt">-sVC</span> <span class="nt">--min-rate</span> 5000 <span class="nt">-n</span> <span class="nt">-Pn</span> &lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/scanPorts.png" alt="Escaneo puertos Nmap" /></p>
+
+<p>Como podemos ver, nos ha reportado varios puertos abiertos: el puerto 22 <strong><em>SSH</em></strong> y el puerto 80 servidor <strong><em>Apache</em></strong>.</p>
+
+<h2 id="enumeración">Enumeración</h2>
+
+<p>Una vez hemos comprobado qué puertos están abiertos y que se está ejecutando en ellos, vamos a indagar más.</p>
+
+<p>Primero, el puerto 22 SSH es un protocolo que nos permite entablar una conexión remota con la máquina víctima proporcionándonos una shell, pero no podemos acceder ya que necesitamos credenciales válidas.</p>
+
+<p>Después, está el puerto 80 servidor Apache al que accederemos mediante el navegador. Nos muestra una página por defecto de Apache.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/accesoServerApache.png" alt="Acceso servidor Apache" /></p>
+
+<p>Para analizar más en detalle, vamos a hacer descubrimientos de directorios en el servidor. Para ello, utilizaremos la herramienta Gobuster que nos reportará que directorios válidos podemos acceder.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gobuster <span class="nb">dir</span> <span class="nt">-w</span> /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt <span class="nt">-u</span> http://&lt;IP victima&gt;/ <span class="nt">-t</span> 100
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/gobusterServerApache.png" alt="Enumerar Gobuster servidor Apache" /></p>
+
+<p>Nos ha reportado un directorio accesible: <code class="language-plaintext highlighter-rouge">/content</code>. Al acceder al directorio , podemos ver un página que nos muestra que en dicho sitio web se ha instalado un CMS llamado <strong><em>SweetRice</em></strong>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/content/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/directorioContentApache.png" alt="Directorio Content Apache" /></p>
+
+<p>Investigando, encontramos una ruta en la que podemos obtener información sobre la base de datos del CMS (<code class="language-plaintext highlighter-rouge">http://&lt;IP victima&gt;/inc/mysql_backup</code>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>searchsploit SweetRice
+
+<span class="nb">cat</span> /usr/share/exploitdb/exploits/php/webapps/40718.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/searchsploitSweetRice.png" alt="Searchsploit SweetRice" /></p>
+
+<p>Si accedemos a dicha ruta, podemos ver un archivo llamado <code class="language-plaintext highlighter-rouge">mysql_bakup_20191129023059-1.5.1.sql</code>. Nos lo descargamos para más tarde analizarlo.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/content/inc/mysql_backup/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/directorioMySQLApache.png" alt="Directorio MySQL Apache" /></p>
+
+<p>El archivo <code class="language-plaintext highlighter-rouge">mysql_bakup_20191129023059-1.5.1.sql</code> parece ser la base de datos donde se almacena la información del CMS <strong><em>SweetRice</em></strong>. Si lo analizamos, podemos ver unas posibles credenciales, pero la contraseña está hasheada (<code class="language-plaintext highlighter-rouge">manager:42f749ade7f9e195bf475f37a44cafcb</code>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>mysql_bakup_20191129023059-1.5.1.sql
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/archivoBackupMySQL.png" alt="Archivo Backup MySQL" /></p>
+
+<h2 id="explotación">Explotación</h2>
+
+<p>Teniendo todos los datos que hemos enumerado en la fase anterior, vamos a intentar acceder al panel administrativo del CMS.</p>
+
+<p>Una vez hemos obtenido el hash de las credenciales de la base de datos del CMS (<code class="language-plaintext highlighter-rouge">42f749ade7f9e195bf475f37a44cafcb</code>), vamos a intentar crackearlo mediante un servicio de cracking online llamado <code class="language-plaintext highlighter-rouge">crackstation.net</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://crackstation.net/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/crackearHash.png" alt="Crackear Hash" /></p>
+
+<p>Como podemos ver, hemos obtenido la contraseña en texto plano. Con ella podemos acceder al CMS <strong><em>SweetRice</em></strong> proporcionando dicha contraseña (<code class="language-plaintext highlighter-rouge">manager:Password123</code>) en la ruta del panel de login.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/content/as/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/loginSweetRice.png" alt="Login SweetRice" /></p>
+
+<p>Una vez hemos accedido, vamos a buscar información sobre este CMS <strong><em>SweetRice 1.5.1</em></strong> para ver si existe alguna vulnerabilidad. Investigando un poco, podemos ver que existe una vulnerabilidad RCE en dicho apartado <code class="language-plaintext highlighter-rouge">Ads</code> ya que permite la subida de archivos sin una correcta validación, lo que posibilita la ejecución de código remoto (RCE).</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://www.exploit-db.com/exploits/40716
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/exploitDBSweetRice.png" alt="ExploitDB SweetRice" /></p>
+
+<p>Ahora que sabemos como acceder, vamos a generar un payload en PHP que nos proporcione una reverse shell hacia nuestra máquina atacante en el apartado <code class="language-plaintext highlighter-rouge">Ads</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/content/as/?type=ad
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/payloadPHPSweetRice.png" alt="Payload PHP SweetRice" /></p>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/payloadSubidoSweetRice.png" alt="Payload Subido SweetRice" /></p>
+
+<p>Una vez subido dicho archivo, debemos de ponernos en escucha por el puerto 4444 con la herramienta <code class="language-plaintext highlighter-rouge">netcat</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rlwrap nc <span class="nt">-lvnp</span> 4444
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/netcatEscucha.png" alt="Netcat Escucha" /></p>
+
+<p>Si accedemos a dicho archivo subido en la ruta especificada, podemos entablarnos la reverse shell desde la máquina víctima hacia nuestra máquina atacante.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/content/inc/ads/shell.php
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/ejecutarShell.png" alt="Ejecutar Shell" /></p>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/shellwww-data.png" alt="Shell www-data" /></p>
+
+<p>Por último, podemos obtener la flag del usuario (<code class="language-plaintext highlighter-rouge">THM{63e5bce9271952aad1113b6f1ac28a07}</code>) que se encuentra en el directorio personal del usuario <code class="language-plaintext highlighter-rouge">itguy</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /home/itguy/user.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/flagUser.png" alt="Flag User" /></p>
+
+<h2 id="post-explotación">Post-explotación</h2>
+
+<p>Ahora que tenemos acceso a la máquina víctima, solo debemos de elevar privilegios hacia el usuario <code class="language-plaintext highlighter-rouge">root</code>. Analizando un poco más la máquina, podemos ver que tenemos permisos de <code class="language-plaintext highlighter-rouge">sudo</code> para ejecutar <code class="language-plaintext highlighter-rouge">/usr/bin/perl /home/itguy/backup.pl</code> con el usuario <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-l</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/sudoPermisos.png" alt="Sudo Permisos" /></p>
+
+<p>Si analizamos el archivo <code class="language-plaintext highlighter-rouge">backup.pl</code>, podemos ver que ejecuta un script en bash (<code class="language-plaintext highlighter-rouge">/etc/copy.sh</code>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /home/itguy/backup.pl
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/archivoPerlBackup.png" alt="Archivo Perl Backup" /></p>
+
+<p>Podemos ver que en el script <code class="language-plaintext highlighter-rouge">copy.sh</code> nuestro usuario tiene permisos completos, así que podemos modificar el archivo para que ejecute una shell con permisos <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /etc/copy.sh
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/scriptCopy.png" alt="Script Copy" /></p>
+
+<p>Modificamos dicho script para que nos ejecute dicha shell.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nano /etc/copy.sh
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/modificacionScriptCopy.png" alt="Modificación Script Copy" /></p>
+
+<p>Una vez modificado dicho archivo, debemos de ejecutar dicho script y nos proporcionará dicha shell con permisos <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> /usr/bin/perl /home/itguy/backup.pl
+
+script /dev/null <span class="nt">-c</span> bash
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/shellRoot.png" alt="Shell Root" /></p>
+
+<p>Por último, podemos obtener la flag de root (<code class="language-plaintext highlighter-rouge">THM{6637f41d0177b6f37cb20d775124699f}</code>) del archivo <code class="language-plaintext highlighter-rouge">root.txt</code> en su directorio personal.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /root/root.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lazyadmin/flagRoot.png" alt="Flag Root" /></p>
+
+<h2 id="conclusión">Conclusión</h2>
+
+<p>En esta máquina se observa una mala configuración en un CMS que expone información sensible, como un backup de la base de datos accesible públicamente. A partir de este, se obtienen credenciales que pueden ser crackeadas para acceder al panel administrativo.</p>
+
+<p>Posteriormente, se explota una vulnerabilidad de subida de archivos que permite la ejecución de código remoto, obteniendo una shell en el sistema. Finalmente, la escalada de privilegios se consigue mediante un script ejecutado con permisos <code class="language-plaintext highlighter-rouge">sudo</code> que invoca otro script modificable, permitiendo la ejecución de comandos como <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+</div>
+
+</div>
+  </main>
+  <footer class="mt-auto py-3 text-center">
+
+  <small class="text-muted mb-2">
+    <i class="fas fa-code"></i> with <i class="fas fa-heart"></i>
+    by <strong>Dryke</strong>
+  </small>
+
+  <div class="container-fluid justify-content-center"><a class="social mx-1"  href="mailto:sergiogonzaleznoria48@gmail.com"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#db4437'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fas fa-envelope fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.github.com/dryke48"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#333333'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-github fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.linkedin.com/in/sergio-gonzalez-noria"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#007bb5'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-linkedin-in fa-1x"></i>
+    </a>
+
+</div><small id="attribution">
+    theme <a href="https://github.com/yousinix/portfolYOU">portfolYOU</a>
+  </small>
+
+</footer>
+
+  
+  <!-- GitHub Buttons -->
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+<!-- jQuery CDN -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+<!-- Popper.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.6/umd/popper.min.js"></script>
+
+<!-- Bootstrap JS CDN -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<!-- wow.js CDN & Activation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.js"></script>
+<script> new WOW().init(); </script>
+
+<!-- Initialize all tooltips -->
+<script>
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+})
+</script>
+</body>
+
+</html>

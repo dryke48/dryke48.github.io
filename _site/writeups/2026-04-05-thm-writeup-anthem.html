@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+
+<!--
+  portfolYOU Jekyll theme by yousinix
+  Free for personal and commercial use under the MIT license
+  https://github.com/yousinix/portfolYOU
+-->
+
+<html lang="en" class="h-100">
+
+<head>
+
+  
+  
+  
+
+  
+
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Anthem - TryHackMe">
+  <meta property="og:description" content="Cybersecurity Researcher, Pentester and Developer.">
+  <meta property="og:image" content="/assets/images/profile.png">
+
+  <title>Anthem - TryHackMe</title>
+  <meta name="description" content="Cybersecurity Researcher, Pentester and Developer.">
+
+  <link rel="shortcut icon" type="image/x-icon" href="/assets/favicon.ico">
+
+  <!-- Theme style -->
+  <script src="/assets/js/theme.js"></script>
+
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+  <!-- Bootstrap CSS CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+
+  <!-- Animate CSS CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+</head>
+
+
+<body class="h-100 d-flex flex-column">
+
+  <main class="flex-shrink-0 container mt-5">
+    <nav class="navbar navbar-expand-lg navbar-themed">
+
+  <a class="navbar-brand" href="/"><h5><b>Dryke</b></h5></a>
+
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+    <i class="fas fa-1x fa-bars text-themed"></i>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+    <div class="navbar-nav ml-auto"><a class="nav-item nav-link active" href="/writeups/">Writeups</a>
+
+      <a class="nav-item nav-link " href="/about/">About Me</a>
+
+      
+
+      <a class="nav-item nav-link" href="https://github.com/dryke48" target="_blank">
+        <i class="fab fa-github"></i>
+      </a>
+
+      <span id="theme-toggler" class="nav-item nav-link" role="button" onclick="toggleTheme()"></span>
+    </div>
+  </div>
+
+</nav>
+
+    <div class="col-lg-10 mx-auto mt-5 markdown-body">
+  <div class="writeup-header mb-4">
+
+  <h1>Anthem - TryHackMe</h1>
+
+  
+    <p class="text-muted">
+      <i class="far fa-calendar"></i>
+      05/04/2026
+    </p>
+  
+
+  
+    <div class="mb-2">
+      
+        <span class="badge bg-primary">
+          TryHackMe
+        </span>
+      
+    </div>
+  
+
+  
+    <div class="mb-3">
+      
+        <span class="badge bg-secondary">
+          Windows
+        </span>
+      
+        <span class="badge bg-secondary">
+          OSINT
+        </span>
+      
+        <span class="badge bg-secondary">
+          RDP
+        </span>
+      
+        <span class="badge bg-secondary">
+          Umbraco
+        </span>
+      
+        <span class="badge bg-secondary">
+          Information Disclosure
+        </span>
+      
+    </div>
+  
+
+</div>
+
+<div class="writeup-content">
+  <p><img src="/assets/images/thm-writeup-anthem/anthem_logo.png" alt="Logo Máquina Anthem" /></p>
+
+<p>Para resolver Anthem se realizó una enumeración del sitio web donde se obtuvieron usuarios, credenciales y rutas ocultas mediante análisis manual y Gobuster. Estas credenciales permitieron acceder al panel de <strong><em>Umbraco</em></strong> y posteriormente al servicio <strong><em>RDP</em></strong>. Finalmente, se encontraron credenciales en un archivo accesible que permitieron escalar privilegios al usuario <code class="language-plaintext highlighter-rouge">Administrator</code>.</p>
+
+<h2 id="reconocimiento">Reconocimiento</h2>
+
+<p>Primero, realizamos un escaneo con Nmap para descubrir los puertos y servicios que están expuestos en la máquina.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-p-</span> <span class="nt">--open</span> <span class="nt">-sVC</span> <span class="nt">--min-rate</span> 5000 <span class="nt">-n</span> <span class="nt">-Pn</span> &lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/scanPorts.png" alt="Escaneo puertos Nmap" /></p>
+
+<p>Como podemos ver, nos ha reportado dos puertos abiertos: el puerto 80 servidor HTTP y el puerto 3389 corriendo <strong><em>RDP</em></strong> (Remote Desktop Protocol).</p>
+
+<h2 id="enumeración">Enumeración</h2>
+
+<p>Una vez hemos comprobado qué puertos están abiertos y que se está ejecutando en ellos, vamos a indagar más.</p>
+
+<p>Primero, el puerto 3389 RDP es un protocolo que nos permite acceder mediante una interfaz gráfica al equipo víctima, pero no podemos acceder ya que necesitamos credenciales válidas.</p>
+
+<p>Luego está el puerto 80 corriendo un servidor HTTP, esta es la ruta más directa para comprometer el equipo. Para ello, accedemos al servidor mediante el navegador.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/accesoHTTP.png" alt="Acceso HTTP" /></p>
+
+<p>Como podemos ver, se trata sobre un blog llamado <code class="language-plaintext highlighter-rouge">Anthem.com</code> en el que se pueden publicar diferentes artículos.</p>
+
+<p>Analizando la página, podemos obtener del articulo <code class="language-plaintext highlighter-rouge">We are hiring</code> un posible correo de usuario.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>JD@anthem.com
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/usuarioCorreoJD.png" alt="Usuario Correo JD" /></p>
+
+<p>Si miramos su código fuente, podemos sacar una de las flags.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>THM{L0L_WH0_US3S_M3T4}
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/flagArticulo1.png" alt="Flag Articulo 1" /></p>
+
+<p>Y en el siguiente articulo <code class="language-plaintext highlighter-rouge">A cheers to our IT department</code>, podemos ver un poema que hace referencia al Administrador.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Born on a Monday,
+Christened on Tuesday,
+Married on Wednesday,
+Took ill on Thursday,
+Grew worse on Friday,
+Died on Saturday,
+Buried on Sunday.
+That was the end…
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/poemaAdministrador.png" alt="Poema Administrador" /></p>
+
+<p>Si buscamos dicho poema en internet, nos dice que el autor es <strong><em>Solomon Grundy</em></strong>. Entonces, viendo que el formato de correo son <code class="language-plaintext highlighter-rouge">INICIALES@anthem.com</code>, el administrador podría tener el siguiente correo: <code class="language-plaintext highlighter-rouge">SG@anthem.com</code>.</p>
+
+<p><img src="/assets/images/thm-writeup-anthem/nombreAdministrador.png" alt="Nombre Administrador" /></p>
+
+<p>Además, en el código fuente de dicho articulo, podemos encontrar dos flags; <code class="language-plaintext highlighter-rouge">THM{AN0TH3R_M3TA}</code> y <code class="language-plaintext highlighter-rouge">THM{G!T_G00D}</code>.</p>
+
+<p><img src="/assets/images/thm-writeup-anthem/flagsArticulo2.png" alt="Flags Articulo 2" /></p>
+
+<p>Si accedemos al archivo <code class="language-plaintext highlighter-rouge">robots.txt</code>, nos muestra bastante información del sitio web.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/robots.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/accesoRobotsHTTP.png" alt="Acceso Robots HTTP" /></p>
+
+<p>Como podemos ver, tenemos una posible contraseña (<code class="language-plaintext highlighter-rouge">UmbracoIsTheBest!</code>) y posibles rutas del servidor web.</p>
+
+<p>La ruta más destacada es <code class="language-plaintext highlighter-rouge">/umbraco/</code>, si accedemos a ella nos mostrará un login para el servidor <strong><em>Umbraco</em></strong>. Esto podría ser una vía potencial para acceder a la máquina víctima.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/umbraco/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/accesoUmbracoHTTP.png" alt="Acceso Umbraco HTTP" /></p>
+
+<p>Para descubrir más sobre el sitio, vamos a hacer descubrimientos de directorios en el servidor. Para ello, utilizaremos la herramienta Gobuster que nos reportará que directorios válidos podemos acceder.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gobuster <span class="nb">dir</span> <span class="nt">-w</span> /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt <span class="nt">-u</span> http://&lt;IP victima&gt;/ <span class="nt">-t</span> 100 <span class="nt">-r</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/gobusterServerHTTP.png" alt="Enumerar Gobuster servidor HTTP" /></p>
+
+<p>Nos ha reportado varios directorios, pero el más destacable es <code class="language-plaintext highlighter-rouge">/authors/</code>, ya que si accedemos a dicho directorio nos mostrará otra de las siguientes flags que necesitamos (<code class="language-plaintext highlighter-rouge">THM{L0L_WH0_D15}</code>).</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/authors/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/directorioAuthors.png" alt="Directorio Authors" /></p>
+
+<h2 id="explotación">Explotación</h2>
+
+<p>Teniendo todos los datos que hemos enumerado en la fase anterior, vamos a intentar acceder al servidor de <strong><em>Umbraco</em></strong>. Intentamos acceder con las credenciales que hemos recuperado del sitio web: <code class="language-plaintext highlighter-rouge">SG@anthem.com:UmbracoIsTheBest!</code>, y como podemos ver hemos accedido correctamente.</p>
+
+<p><img src="/assets/images/thm-writeup-anthem/umbracoLogin.png" alt="Umbraco Login" /></p>
+
+<p>Si accedemos a los metadatos del articulo llamado <code class="language-plaintext highlighter-rouge">A cheers to our IT department</code>, podemos encontrar la flag de Umbraco.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>THM{AN0TH3R_M3TA}
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/umbracoFlag.png" alt="Umbraco Flag" /></p>
+
+<p>Investigando el panel de Umbraco, no encontramos una vía directa de ejecución de código, pero sí nos permitió validar credenciales que posteriormente reutilizamos en el servicio RDP.</p>
+
+<p>Al probar dichas credenciales en el servicio RDP (<code class="language-plaintext highlighter-rouge">SG:UmbracoIsTheBest!</code>), podemos ver que hemos accedido a la máquina víctima.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo rdesktop -u SG -p UmbracoIsTheBest! &lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/accesoRDP.png" alt="Acceso RDP" /></p>
+
+<p>Con esto hemos ganado acceso a la máquina víctima con el usuario <code class="language-plaintext highlighter-rouge">SG</code>, y podemos acceder a la flag de usuario que se encuentra en el directorio <code class="language-plaintext highlighter-rouge">Desktop\user.txt</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>THM{N00T_NO0T}
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/flagUsuario.png" alt="Flag Usuario" /></p>
+
+<h2 id="post-explotación">Post-explotación</h2>
+
+<p>Ahora que tenemos acceso a la máquina víctima, solo debemos de elevar privilegios hacia el usuario <code class="language-plaintext highlighter-rouge">Administrator</code>.</p>
+
+<p>Si analizamos la máquina, encontramos un directorio oculto llamado <code class="language-plaintext highlighter-rouge">backup</code>, en el que contiene un archivo <code class="language-plaintext highlighter-rouge">restore</code> al que no tenemos permisos definidos.</p>
+
+<p><img src="/assets/images/thm-writeup-anthem/directorioBackup.png" alt="Directorio Backup" /></p>
+
+<p><img src="/assets/images/thm-writeup-anthem/archivoRestore.png" alt="Archivo Restore" /></p>
+
+<p>Para ello, definimos que nuestro usuario <code class="language-plaintext highlighter-rouge">SG</code> tenga el control total sobre este archivo. Accedemos a <code class="language-plaintext highlighter-rouge">Properties --&gt; Security --&gt; Edit --&gt; Add</code> y añadimos nuestro usuario y le damos control total.</p>
+
+<p><img src="/assets/images/thm-writeup-anthem/propiedadesRestore.png" alt="Propiedades Restore" /></p>
+
+<p>Una vez hemos modificado los permisos, podemos acceder a dicho archivo. Este archivo contiene, por lo que parece, una contraseña de un usuario.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ChangeMeBaby1MoreTime
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/passwordAdministrador.png" alt="Password Administrador" /></p>
+
+<p>Si probamos a acceder al directorio del Administrador con dicha contraseña obtenida, podemos ver que accedemos correctamente y que se trata de la contraseña del usuario Administrador.</p>
+
+<p><img src="/assets/images/thm-writeup-anthem/directorioAdministrador.png" alt="Directorio Administrador" /></p>
+
+<p><img src="/assets/images/thm-writeup-anthem/accesoDirectorioAdministrador.png" alt="Acceso Directorio Administrador" /></p>
+
+<p>Por último, podemos acceder a la flag de Administrador dentro del directorio <code class="language-plaintext highlighter-rouge">Desktop\root.txt</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>THM{Y0U_4R3_1337}
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-anthem/flagRoot.png" alt="Flag Root" /></p>
+
+<h2 id="conclusión">Conclusión</h2>
+
+<p>En esta máquina se realizó una enumeración del sitio web donde se obtuvieron usuarios, credenciales y rutas ocultas mediante análisis del contenido y herramientas como Gobuster. Estas credenciales permitieron acceder al panel de Umbraco y posteriormente al servicio RDP. Finalmente, se encontraron credenciales en un archivo accesible debido a una mala configuración de permisos, lo que permitió escalar privilegios al usuario <code class="language-plaintext highlighter-rouge">Administrator</code> y comprometer completamente el sistema.</p>
+
+</div>
+
+</div>
+  </main>
+  <footer class="mt-auto py-3 text-center">
+
+  <small class="text-muted mb-2">
+    <i class="fas fa-code"></i> with <i class="fas fa-heart"></i>
+    by <strong>Dryke</strong>
+  </small>
+
+  <div class="container-fluid justify-content-center"><a class="social mx-1"  href="mailto:sergiogonzaleznoria48@gmail.com"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#db4437'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fas fa-envelope fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.github.com/dryke48"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#333333'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-github fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.linkedin.com/in/sergio-gonzalez-noria"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#007bb5'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-linkedin-in fa-1x"></i>
+    </a>
+
+</div><small id="attribution">
+    theme <a href="https://github.com/yousinix/portfolYOU">portfolYOU</a>
+  </small>
+
+</footer>
+
+  
+  <!-- GitHub Buttons -->
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+<!-- jQuery CDN -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+<!-- Popper.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.6/umd/popper.min.js"></script>
+
+<!-- Bootstrap JS CDN -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<!-- wow.js CDN & Activation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.js"></script>
+<script> new WOW().init(); </script>
+
+<!-- Initialize all tooltips -->
+<script>
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+})
+</script>
+</body>
+
+</html>

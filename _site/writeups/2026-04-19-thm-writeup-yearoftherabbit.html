@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<!--
+  portfolYOU Jekyll theme by yousinix
+  Free for personal and commercial use under the MIT license
+  https://github.com/yousinix/portfolYOU
+-->
+
+<html lang="en" class="h-100">
+
+<head>
+
+  
+  
+  
+
+  
+
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Year of the Rabbit - TryHackMe">
+  <meta property="og:description" content="Cybersecurity Researcher, Pentester and Developer.">
+  <meta property="og:image" content="/assets/images/profile.png">
+
+  <title>Year of the Rabbit - TryHackMe</title>
+  <meta name="description" content="Cybersecurity Researcher, Pentester and Developer.">
+
+  <link rel="shortcut icon" type="image/x-icon" href="/assets/favicon.ico">
+
+  <!-- Theme style -->
+  <script src="/assets/js/theme.js"></script>
+
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+  <!-- Bootstrap CSS CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+
+  <!-- Animate CSS CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+</head>
+
+
+<body class="h-100 d-flex flex-column">
+
+  <main class="flex-shrink-0 container mt-5">
+    <nav class="navbar navbar-expand-lg navbar-themed">
+
+  <a class="navbar-brand" href="/"><h5><b>Dryke</b></h5></a>
+
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+    <i class="fas fa-1x fa-bars text-themed"></i>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+    <div class="navbar-nav ml-auto"><a class="nav-item nav-link active" href="/writeups/">Writeups</a>
+
+      <a class="nav-item nav-link " href="/about/">About Me</a>
+
+      
+
+      <a class="nav-item nav-link" href="https://github.com/dryke48" target="_blank">
+        <i class="fab fa-github"></i>
+      </a>
+
+      <span id="theme-toggler" class="nav-item nav-link" role="button" onclick="toggleTheme()"></span>
+    </div>
+  </div>
+
+</nav>
+
+    <div class="col-lg-10 mx-auto mt-5 markdown-body">
+  <div class="writeup-header mb-4">
+
+  <h1>Year of the Rabbit - TryHackMe</h1>
+
+  
+    <p class="text-muted">
+      <i class="far fa-calendar"></i>
+      19/04/2026
+    </p>
+  
+
+  
+    <div class="mb-2">
+      
+        <span class="badge bg-primary">
+          TryHackMe
+        </span>
+      
+    </div>
+  
+
+  
+    <div class="mb-3">
+      
+        <span class="badge bg-secondary">
+          Linux
+        </span>
+      
+        <span class="badge bg-secondary">
+          Apache
+        </span>
+      
+        <span class="badge bg-secondary">
+          FTP
+        </span>
+      
+        <span class="badge bg-secondary">
+          SSH
+        </span>
+      
+        <span class="badge bg-secondary">
+          Steganography
+        </span>
+      
+        <span class="badge bg-secondary">
+          Sudo
+        </span>
+      
+        <span class="badge bg-secondary">
+          Bruteforce
+        </span>
+      
+        <span class="badge bg-secondary">
+          Information Disclosure
+        </span>
+      
+    </div>
+  
+
+</div>
+
+<div class="writeup-content">
+  <p><img src="/assets/images/thm-writeup-yearOfTheRabbit/yearOfTheRabbit_logo.png" alt="Logo Máquina Year of the Rabbit" /></p>
+
+<p>Para resolver Year of the Rabbit se realizó un reconocimiento inicial identificando servicios FTP, SSH y HTTP. Durante la enumeración se descubrieron rutas ocultas, archivos interesantes y credenciales ocultas en imágenes y código <strong><em>Brainfuck</em></strong>. Finalmente, se accedió al sistema mediante SSH y se escalaron privilegios aprovechando permisos <code class="language-plaintext highlighter-rouge">sudo</code> sobre <code class="language-plaintext highlighter-rouge">vi</code>, obteniendo acceso como <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<h2 id="reconocimiento">Reconocimiento</h2>
+
+<p>Primero, realizamos un escaneo con Nmap para descubrir los puertos y servicios que están expuestos en la máquina.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-p-</span> <span class="nt">--open</span> <span class="nt">-sVC</span> <span class="nt">--min-rate</span> 5000 <span class="nt">-n</span> <span class="nt">-Pn</span> &lt;IP víctima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/scanPorts.png" alt="Escaneo puertos Nmap" /></p>
+
+<p>Como podemos ver, nos ha reportado varios puertos abiertos; el puerto 21 <strong><em>FTP</em></strong>, el puerto 22 <strong><em>SSH</em></strong> y el puerto 80 servidor <strong><em>Apache</em></strong>.</p>
+
+<h2 id="enumeración">Enumeración</h2>
+
+<p>Una vez hemos comprobado qué puertos están abiertos y que se está ejecutando en ellos, vamos a indagar más.</p>
+
+<p>Primero, el puerto 21 FTP es un protocolo que permite la transferencia de archivos entre un cliente y un servidor. Como hemos visto en el escaneo, el servicio FTP no permite acceso <code class="language-plaintext highlighter-rouge">anonymous</code>, así que necesitamos credenciales válidas para acceder.</p>
+
+<p>Luego, el puerto 22 SSH es un protocolo que nos permite entablar una conexión remota con la máquina víctima proporcionándonos una shell, pero no podemos acceder ya que necesitamos credenciales válidas.</p>
+
+<p>Después, el puerto 80 HTTP está sirviendo un servidor Apache. Si accedemos mediante el navegador a dicho servicio, podemos ver una página por defecto de Apache.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP víctima&gt;/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/accesoServidorApache.png" alt="Acceso servidor Apache" /></p>
+
+<p>Para descubrir más sobre el sitio web, vamos a hacer descubrimientos de directorios/archivos en el servidor. Para ello, utilizaremos la herramienta Gobuster que nos reportará que directorios y archivos válidos podemos acceder.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gobuster <span class="nb">dir</span> <span class="nt">-w</span> /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt <span class="nt">-u</span> http://&lt;IP víctima&gt;/ <span class="nt">-x</span> txt,php,html <span class="nt">-t</span> 100 <span class="nt">-r</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/gobusterApache.png" alt="Gobuster servidor Apache" /></p>
+
+<p>Nos ha reportado un directorio accesible: <code class="language-plaintext highlighter-rouge">/assets</code>. Si accedemos a dicho directorio, podemos ver dos archivos a los que podemos acceder: <code class="language-plaintext highlighter-rouge">RickRolled.mp4</code> y <code class="language-plaintext highlighter-rouge">style.css</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP víctima&gt;/assets/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/directorioAssetsServidorApache.png" alt="Directorio Assets servidor Apache" /></p>
+
+<p>El archivo <code class="language-plaintext highlighter-rouge">RickRolled.mp4</code> es un vídeo troll (broma) de la canción <strong><em>Never gonna give you up</em></strong>. Luego, está el archivo <code class="language-plaintext highlighter-rouge">style.css</code>, en el que podemos ver que nos muestra un posible archivo del servidor web (<code class="language-plaintext highlighter-rouge">/sup3r_s3cr3t_fl4g.php</code>).</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP víctima&gt;/assets/style.css
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/archivoStyleServidorApache.png" alt="Archivo Style servidor Apache" /></p>
+
+<p>Si accedemos a dicho archivo <code class="language-plaintext highlighter-rouge">/sup3r_s3cr3t_fl4g.php</code>, podemos ver que dicha página nos fuerza a que deshabilitemos <strong><em>Javascript</em></strong> para ver su contenido.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP víctima&gt;/sup3r_s3cr3t_fl4g.php
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/archivoSuperSecretFlagServidorApache.png" alt="Archivo SuperSecretFlag servidor Apache" /></p>
+
+<p>Para deshabilitar <strong><em>Javascript</em></strong>, solo debemos de marcar dicha opción en las herramientas de <code class="language-plaintext highlighter-rouge">DevTools (F12) --&gt; Settings</code>.</p>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/deshabilitarJavascript.png" alt="Deshabilitar Javascript" /></p>
+
+<p>Si volvemos a acceder a dicho archivo con <strong><em>Javascript</em></strong> deshabilitado, podemos ver que nos muestra el contenido de dicha página correctamente. En ella, nos muestra un video troll como anteriormente.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP víctima&gt;/sup3r_s3cr3t_fl4g.php
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/contenidoSuperSecretFlagServidorApache.png" alt="Cotenido SuperSecretFlag servidor Apache" /></p>
+
+<p>Si analizamos dicha página, vemos que en una de sus peticiones aparece una ruta hacia un directorio oculto (<code class="language-plaintext highlighter-rouge">/WExYY2Cv-qU</code>).</p>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/peticionSuperSecretFlagServidorApache.png" alt="Petición SuperSecretFlag servidor Apache" /></p>
+
+<p>Accedemos al directorio oculto <code class="language-plaintext highlighter-rouge">/WExYY2Cv-qU</code>. Podemos ver que contiene un archivo llamado <code class="language-plaintext highlighter-rouge">Hot_Babe.png</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP víctima&gt;/WExYY2Cv-qU
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/directorioOcultoServidorApache.png" alt="Directorio Oculto servidor Apache" /></p>
+
+<p>Se trata de una imágen de una mujer, la guardamos para analizarla más adelante.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP víctima&gt;/WExYY2Cv-qU/Hot_Babe.png
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/guardarImagenServidorApache.png" alt="Guardar Imagen servidor Apache" /></p>
+
+<p>Una vez guardada, vamos a analizar dicha imágen. Con la herramienta <code class="language-plaintext highlighter-rouge">strings</code> podemos ver que en la imágen se esconde una lista de posibles contraseñas para el usuario <code class="language-plaintext highlighter-rouge">ftpuser</code> del servicio FTP.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>strings Hot_Babe.png
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/stringsImagen.png" alt="Strings Imagen" /></p>
+
+<p>Nos guardamos dichas contraseñas para más tarde intentar acceder por dicho servicio FTP.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nano passwords.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/diccionarioPasswords.png" alt="Diccionario Passwords" /></p>
+
+<h2 id="explotación">Explotación</h2>
+
+<p>Teniendo todos los datos que hemos enumerado en la fase anterior, vamos a intentar acceder por el servidor FTP.</p>
+
+<p>Utilizamos la herramienta <code class="language-plaintext highlighter-rouge">hydra</code> para probar todas las contraseñas que hemos obtenido anteriormente para el usuario <code class="language-plaintext highlighter-rouge">ftpuser</code>. Hemos obtenido credenciales válidas para acceder a dicho servicio.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hydra <span class="nt">-l</span> ftpuser <span class="nt">-P</span> passwords.txt ftp://&lt;IP víctima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/hydraFTP.png" alt="Hydra FTP" /></p>
+
+<p>Accedemos por el servicio FTP con las credenciales que hemos obtenido (<code class="language-plaintext highlighter-rouge">ftpuser:5iez1wGXKfPKQ</code>). Accedemos y descargamos dichos archivos que contiene este servidor FTP: <code class="language-plaintext highlighter-rouge">Eli's_Creds.txt</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ftp ftpuser@&lt;IP víctima&gt;
+
+<span class="nb">dir
+
+</span>get Eli<span class="s1">'s_Creds.txt
+</span></code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/accesoDescargaFTP.png" alt="Acceso Descarga FTP" /></p>
+
+<p>Analizamos el contenido de dicho archivo descargado (<code class="language-plaintext highlighter-rouge">Eli's_Creds.txt</code>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>Eli<span class="s1">'s_Creds.txt
+</span></code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/contenidoArchivoFTP.png" alt="Contenido Archivo FTP" /></p>
+
+<p>Como podemos ver, es una especie de lenguaje de programación al que si investigamos un poco, podemos llegar a la conclusión de que es <code class="language-plaintext highlighter-rouge">Brainfuck</code>.</p>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/brainfuckCodigo.png" alt="Brainfuck Código" /></p>
+
+<p>Para obtener el resultado de dicho código, vamos a utilizar una herramienta web llamada <code class="language-plaintext highlighter-rouge">dcode.fr</code>. Nos da como resultado unas credenciales que podemos utilizar más tarde en el servicio SSH (<code class="language-plaintext highlighter-rouge">eli:DSpDiM1wAEwid</code>).</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://www.dcode.fr/brainfuck-language
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/brainfuckResuelto.png" alt="Brainfuck Resuelto" /></p>
+
+<p>Si probamos a acceder por el servicio SSH con la credenciales que hemos obtenido (<code class="language-plaintext highlighter-rouge">eli:DSpDiM1wAEwid</code>), podemos ver que hemos accedido correctamente con dicho usuario. Además, podemos ver un mensaje de <code class="language-plaintext highlighter-rouge">root</code> para el usuario <code class="language-plaintext highlighter-rouge">Gwendoline</code>, donde dice que no está contento y que busque un lugar secreto en la máquina.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh eli@&lt;IP víctima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/eliSSH.png" alt="Eli SSH" /></p>
+
+<h2 id="post-explotación">Post-explotación</h2>
+
+<p>Ahora que tenemos acceso a la máquina víctima, solo debemos de elevar privilegios hacia el usuario <code class="language-plaintext highlighter-rouge">root</code>. Analizando un poco más la máquina, podemos encontrar el archivo oculto que nos decía en el mensaje de <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>locate s3cr3t
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/locateSecret.png" alt="Locate Secret" /></p>
+
+<p>El archivo <code class="language-plaintext highlighter-rouge">.th1s_m3ss4ag3_15_f0r_gw3nd0l1n3_0nly!</code> contiene una posible contraseña para el usuario <code class="language-plaintext highlighter-rouge">Gwendoline</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /usr/games/s3cr3t/.th1s_m3ss4ag3_15_f0r_gw3nd0l1n3_0nly!
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/contenidoSecret.png" alt="Contenido Secret" /></p>
+
+<p>Si probamos a acceder por el servicio SSH con la credenciales nuevas que hemos obtenido (<code class="language-plaintext highlighter-rouge">gwendoline:MniVCQVhQHUNI</code>), podemos ver que hemos accedido correctamente con dicho usuario.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh gwendoline@&lt;IP víctima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/gwendolineSSH.png" alt="Gwendoline SSH" /></p>
+
+<p>Siendo el usuario <code class="language-plaintext highlighter-rouge">gwendoline</code>, podemos obtener la flag de usuario (<code class="language-plaintext highlighter-rouge">THM{1107174691af9ff3681d2b5bdb5740b1589bae53}</code>) del archivo <code class="language-plaintext highlighter-rouge">user.txt</code> en su directorio personal.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>user.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/flagUsuario.png" alt="Flag Usuario" /></p>
+
+<p>Vamos a seguir analizando el usuario <code class="language-plaintext highlighter-rouge">gwendoline</code> para ver si podemos acceder al usuario <code class="language-plaintext highlighter-rouge">root</code>. En dicho usuario podemos ver que tenemos permisos de <code class="language-plaintext highlighter-rouge">sudo</code> para ejecutar <code class="language-plaintext highlighter-rouge">/usr/bin/vi /home/gwendoline/user.txt</code> con cualquier usuario que no sea <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-l</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/sudoPermisos.png" alt="Sudo Permisos" /></p>
+
+<p>Investigando, podemos encontrar en la página de <strong><em>CTFOBins</em></strong> un payload para aprovechar dichos permisos en el binario de <code class="language-plaintext highlighter-rouge">vi</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://gtfobins.org/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/viCTFOBins.png" alt="Vi CTFOBins" /></p>
+
+<p>Para escalar dichos privilegios, se aprovecha que el binario <code class="language-plaintext highlighter-rouge">vi</code> puede ejecutarse con <code class="language-plaintext highlighter-rouge">sudo</code> sin restricciones adecuadas.</p>
+
+<p>Según GTFOBins, es posible abusar de esta configuración para obtener una shell de root ejecutando <code class="language-plaintext highlighter-rouge">vi</code> con privilegios elevados.</p>
+
+<p>Una vez abierto el editor, se invoca una shell desde dentro de <code class="language-plaintext highlighter-rouge">vi</code> para obtener acceso como root.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-u</span><span class="c">#-1 /usr/bin/vi /home/gwendoline/user.txt</span>
+
+:!/bin/bash
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/viPayload.png" alt="Vi Payload" /></p>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/shellRoot.png" alt="Shell Root" /></p>
+
+<p>Por último, podemos obtener la flag de root (<code class="language-plaintext highlighter-rouge">THM{8d6f163a87a1c80de27a4fd61aef0f3a0ecf9161}</code>) del archivo <code class="language-plaintext highlighter-rouge">root.txt</code> en su directorio personal.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /root/root.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-yearOfTheRabbit/flagRoot.png" alt="Flag Root" /></p>
+
+<h2 id="conclusión">Conclusión</h2>
+
+<p>En esta máquina se combinan técnicas de enumeración web y análisis de archivos, donde a través de rutas ocultas, inspección de código y esteganografía se obtienen credenciales válidas para acceder al sistema.</p>
+
+<p>Una vez dentro, se encadenan distintos accesos entre usuarios hasta lograr la escalada de privilegios aprovechando permisos <code class="language-plaintext highlighter-rouge">sudo</code> sobre <code class="language-plaintext highlighter-rouge">vi</code>, lo que permite ejecutar comandos como <code class="language-plaintext highlighter-rouge">root</code> y obtener control total de la máquina.</p>
+
+</div>
+
+</div>
+  </main>
+  <footer class="mt-auto py-3 text-center">
+
+  <small class="text-muted mb-2">
+    <i class="fas fa-code"></i> with <i class="fas fa-heart"></i>
+    by <strong>Dryke</strong>
+  </small>
+
+  <div class="container-fluid justify-content-center"><a class="social mx-1"  href="mailto:sergiogonzaleznoria48@gmail.com"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#db4437'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fas fa-envelope fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.github.com/dryke48"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#333333'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-github fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.linkedin.com/in/sergio-gonzalez-noria"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#007bb5'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-linkedin-in fa-1x"></i>
+    </a>
+
+</div><small id="attribution">
+    theme <a href="https://github.com/yousinix/portfolYOU">portfolYOU</a>
+  </small>
+
+</footer>
+
+  
+  <!-- GitHub Buttons -->
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+<!-- jQuery CDN -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+<!-- Popper.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.6/umd/popper.min.js"></script>
+
+<!-- Bootstrap JS CDN -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<!-- wow.js CDN & Activation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.js"></script>
+<script> new WOW().init(); </script>
+
+<!-- Initialize all tooltips -->
+<script>
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+})
+</script>
+</body>
+
+</html>

@@ -1,0 +1,187 @@
+[
+  
+    {
+      "title": "Blue - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "SMB, Windows, MS17-010, EternalBlue, RCE, Metasploit",
+      "url": "/writeups/2026-03-14-thm-writeup-blue",
+      "date": "2026-03-14 00:00:00 +0100"
+    },
+  
+    {
+      "title": "Ice - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Windows, Metasploit, CVE-2004-1561, RCE, Icecast, Buffer-Overflow",
+      "url": "/writeups/2026-03-30-thm-writeup-ice",
+      "date": "2026-03-30 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Blaster - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Windows, IIS, CVE-2019-1388, RDP, Information Disclosure, UAC Bypass",
+      "url": "/writeups/2026-03-31-thm-writeup-blaster",
+      "date": "2026-03-31 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Library - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, Apache, SSH, Bruteforce, Sudo",
+      "url": "/writeups/2026-04-01-thm-writeup-library",
+      "date": "2026-04-01 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Tech_Supp0rt: 1 - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, Subrion, RCE, SMB, WebShell, Credential Reuse",
+      "url": "/writeups/2026-04-01-thm-writeup-techsupp0rt1",
+      "date": "2026-04-01 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Retro - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Windows, IIS, RDP, Information Disclosure, CVE-2017-0213",
+      "url": "/writeups/2026-04-02-thm-writeup-retro",
+      "date": "2026-04-02 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Relevant - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Windows, SMB, IIS, File Upload, Reverse Shell, SeImpersonatePrivilege",
+      "url": "/writeups/2026-04-04-thm-writeup-relevant",
+      "date": "2026-04-04 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Anthem - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Windows, OSINT, RDP, Umbraco, Information Disclosure",
+      "url": "/writeups/2026-04-05-thm-writeup-anthem",
+      "date": "2026-04-05 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Basic Pentesting - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, SMB, SSH, Weak Passwords, Bruteforce",
+      "url": "/writeups/2026-04-05-thm-writeup-basic-pentesting",
+      "date": "2026-04-05 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Kenobi - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, FTP, SMB, NFS, ProFTPD, PATH Hijacking, SUID",
+      "url": "/writeups/2026-04-05-thm-writeup-kenobi",
+      "date": "2026-04-05 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Easy Peasy - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, Encoding, Steganography, Hash Cracking, SSH, Cron Jobs",
+      "url": "/writeups/2026-04-05-thm-writeup-easypeasy",
+      "date": "2026-04-08 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Agent Sudo - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, FTP, Bruteforce, Steganography, SSH, Sudo, CVE-2019-14287",
+      "url": "/writeups/2026-04-11-thm-writeup-agentsudo",
+      "date": "2026-04-11 00:00:00 +0200"
+    },
+  
+    {
+      "title": "RootMe - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, File Upload, RCE, Reverse Shell, SUID",
+      "url": "/writeups/2026-04-11-thm-writeup-rootme",
+      "date": "2026-04-11 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Bounty Hacker - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, FTP, Anonymous Login, Bruteforce, SSH, Sudo",
+      "url": "/writeups/2026-04-12-thm-writeup-bounty-hacker",
+      "date": "2026-04-12 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Brooklyn Nine Nine - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, FTP, Anonymous Login, Bruteforce, SSH, Sudo",
+      "url": "/writeups/2026-04-12-thm-writeup-brooklyn-nine-nine",
+      "date": "2026-04-12 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Poster - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, PostgreSQL, Metasploit, SSH, Credential Reuse, Lateral Movement",
+      "url": "/writeups/2026-04-12-thm-writeup-poster",
+      "date": "2026-04-12 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Startup - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, FTP, SSH, RCE, Reverse Shell, Wireshark, Packet Analysis",
+      "url": "/writeups/2026-04-12-thm-writeup-startup",
+      "date": "2026-04-12 00:00:00 +0200"
+    },
+  
+    {
+      "title": "GamingServer - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, SSH, Apache, Information Disclosure, Password Cracking, LXD, Containers",
+      "url": "/writeups/2026-04-13-thm-writeup-gamingserver",
+      "date": "2026-04-13 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Ignite - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, Fuel CMS, RCE, Reverse Shell, Default Credentials, Credential Reuse",
+      "url": "/writeups/2026-04-17-thm-writeup-ignite",
+      "date": "2026-04-17 00:00:00 +0200"
+    },
+  
+    {
+      "title": "LazyAdmin - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, CMS, SweetRice, Information Disclosure, Password Cracking, File Upload, RCE, Reverse Shell, Sudo",
+      "url": "/writeups/2026-04-17-thm-writeup-lazyadmin",
+      "date": "2026-04-17 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Wgel CTF - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, Information Disclosure, SSH, File Exposure, Sudo, Wget",
+      "url": "/writeups/2026-04-18-thm-writeup-wgelctf",
+      "date": "2026-04-18 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Lian_Yu - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, FTP, Steganography, SSH, pkexec, Information Disclosure",
+      "url": "/writeups/2026-04-19-thm-writeup-lianyu",
+      "date": "2026-04-19 00:00:00 +0200"
+    },
+  
+    {
+      "title": "Year of the Rabbit - TryHackMe",
+      "category": "TryHackMe",
+      "tags": "Linux, Apache, FTP, SSH, Steganography, Sudo, Bruteforce, Information Disclosure",
+      "url": "/writeups/2026-04-19-thm-writeup-yearoftherabbit",
+      "date": "2026-04-19 00:00:00 +0200"
+    }
+  
+]

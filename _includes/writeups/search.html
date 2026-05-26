@@ -1,0 +1,74 @@
+{% assign total_writeups = site.writeups.size %}
+
+{% assign linux_count = 0 %}
+{% assign windows_count = 0 %}
+
+{% for writeup in site.writeups %}
+  {% if writeup.tags contains "Linux" %}
+    {% assign linux_count = linux_count | plus: 1 %}
+  {% endif %}
+
+  {% if writeup.tags contains "Windows" %}
+    {% assign windows_count = windows_count | plus: 1 %}
+  {% endif %}
+{% endfor %}
+
+<div class="row text-center mt-4 mb-4">
+
+  <div class="col">
+    <i class="fas fa-book fa-2x mb-2"></i>
+    <h2 class="mb-0">{{ total_writeups }}</h2>
+    <small class="text-muted">Writeups</small>
+  </div>
+
+  <div class="col">
+    <i class="fab fa-linux fa-2x mb-2"></i>
+    <h2 class="mb-0">{{ linux_count }}</h2>
+    <small class="text-muted">Linux</small>
+  </div>
+
+  <div class="col">
+    <i class="fab fa-windows fa-2x mb-2"></i>
+    <h2 class="mb-0">{{ windows_count }}</h2>
+    <small class="text-muted">Windows</small>
+  </div>
+
+</div>
+
+<div class="input-group mt-5 px-3">
+  <input id="writeups-search-input"
+         type="text"
+         class="form-control search-box"
+         placeholder="Buscar writeups...">
+
+  <div class="input-group-append">
+    <span class="input-group-text border border-primary bg-primary text-white">
+      <i class="fas fa-search"></i>
+    </span>
+  </div>
+
+  <button class="btn btn-outline-primary ml-1"
+        onclick="location.href='{{ '/writeups/tags' | relative_url }}';">
+    <i class="fas fa-tags"></i>
+  </button>
+
+</div>
+
+<ul class="px-3" id="writeups-results-container"></ul>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-jekyll-search@latest/dest/simple-jekyll-search.min.js"></script>
+
+<script>
+  SimpleJekyllSearch({
+    searchInput: document.getElementById('writeups-search-input'),
+    resultsContainer: document.getElementById('writeups-results-container'),
+    searchResultTemplate: `
+      <li class="list-group-item">
+        <a href="{url}">{title}</a>
+        <small class="d-block text-muted">{date}</small>
+      </li>
+    `,
+    noResultsText: '<li class="list-group-item disabled">No se encontraron resultados</li>',
+    json: '{{ "/writeups.json" | relative_url }}'
+  });
+</script>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<!--
+  portfolYOU Jekyll theme by yousinix
+  Free for personal and commercial use under the MIT license
+  https://github.com/yousinix/portfolYOU
+-->
+
+<html lang="en" class="h-100">
+
+<head>
+
+  
+  
+  
+
+  
+
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lian_Yu - TryHackMe">
+  <meta property="og:description" content="Cybersecurity Researcher, Pentester and Developer.">
+  <meta property="og:image" content="/assets/images/profile.png">
+
+  <title>Lian_Yu - TryHackMe</title>
+  <meta name="description" content="Cybersecurity Researcher, Pentester and Developer.">
+
+  <link rel="shortcut icon" type="image/x-icon" href="/assets/favicon.ico">
+
+  <!-- Theme style -->
+  <script src="/assets/js/theme.js"></script>
+
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+  <!-- Bootstrap CSS CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+
+  <!-- Animate CSS CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+</head>
+
+
+<body class="h-100 d-flex flex-column">
+
+  <main class="flex-shrink-0 container mt-5">
+    <nav class="navbar navbar-expand-lg navbar-themed">
+
+  <a class="navbar-brand" href="/"><h5><b>Dryke</b></h5></a>
+
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+    <i class="fas fa-1x fa-bars text-themed"></i>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+    <div class="navbar-nav ml-auto"><a class="nav-item nav-link active" href="/writeups/">Writeups</a>
+
+      <a class="nav-item nav-link " href="/about/">About Me</a>
+
+      
+
+      <a class="nav-item nav-link" href="https://github.com/dryke48" target="_blank">
+        <i class="fab fa-github"></i>
+      </a>
+
+      <span id="theme-toggler" class="nav-item nav-link" role="button" onclick="toggleTheme()"></span>
+    </div>
+  </div>
+
+</nav>
+
+    <div class="col-lg-10 mx-auto mt-5 markdown-body">
+  <div class="writeup-header mb-4">
+
+  <h1>Lian_Yu - TryHackMe</h1>
+
+  
+    <p class="text-muted">
+      <i class="far fa-calendar"></i>
+      19/04/2026
+    </p>
+  
+
+  
+    <div class="mb-2">
+      
+        <span class="badge bg-primary">
+          TryHackMe
+        </span>
+      
+    </div>
+  
+
+  
+    <div class="mb-3">
+      
+        <span class="badge bg-secondary">
+          Linux
+        </span>
+      
+        <span class="badge bg-secondary">
+          FTP
+        </span>
+      
+        <span class="badge bg-secondary">
+          Steganography
+        </span>
+      
+        <span class="badge bg-secondary">
+          SSH
+        </span>
+      
+        <span class="badge bg-secondary">
+          pkexec
+        </span>
+      
+        <span class="badge bg-secondary">
+          Information Disclosure
+        </span>
+      
+    </div>
+  
+
+</div>
+
+<div class="writeup-content">
+  <p><img src="/assets/images/thm-writeup-lianyu/lianyu_logo.png" alt="Logo Máquina Lian_Yu" /></p>
+
+<p>Para resolver Lian_Yu se realizó un reconocimiento inicial identificando servicios FTP, SSH y HTTP. Durante la enumeración se descubrieron rutas ocultas y archivos sensibles que contenían credenciales y pistas mediante <strong><em>esteganografía</em></strong>. Finalmente, se accedió al sistema por SSH y se escalaron privilegios aprovechando permisos <code class="language-plaintext highlighter-rouge">sudo</code> sobre <code class="language-plaintext highlighter-rouge">pkexec</code>, obteniendo acceso como <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<h2 id="reconocimiento">Reconocimiento</h2>
+
+<p>Primero, realizamos un escaneo con Nmap para descubrir los puertos y servicios que están expuestos en la máquina.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-p-</span> <span class="nt">--open</span> <span class="nt">-sVC</span> <span class="nt">--min-rate</span> 5000 <span class="nt">-n</span> <span class="nt">-Pn</span> &lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/scanPorts.png" alt="Escaneo puertos Nmap" /></p>
+
+<p>Como podemos ver, nos ha reportado varios puertos abiertos; el puerto 21 <strong><em>FTP</em></strong>, el puerto 22 <strong><em>SSH</em></strong>, el puerto 80 servidor <strong><em>Apache</em></strong> y los puertos 111/48020 <strong><em>rpcbind</em></strong> (el puerto 111 es el encargado de mapear todos los puertos con servicios RPC).</p>
+
+<h2 id="enumeración">Enumeración</h2>
+
+<p>Una vez hemos comprobado qué puertos están abiertos y que se está ejecutando en ellos, vamos a indagar más.</p>
+
+<p>Primero, el puerto 21 FTP es un protocolo que permite la transferencia de archivos entre un cliente y un servidor. Como hemos visto en el escaneo, el servicio FTP no permite acceso <code class="language-plaintext highlighter-rouge">anonymous</code>, así que necesitamos credenciales válidas para acceder.</p>
+
+<p>Luego, el puerto 22 SSH es un protocolo que nos permite entablar una conexión remota con la máquina víctima proporcionándonos una shell, pero no podemos acceder ya que necesitamos credenciales válidas.</p>
+
+<p>Después, el puerto 80 HTTP está sirviendo un servidor Apache. Si accedemos mediante el navegador a dicho servicio, podemos ver una página ambientada en la serie <strong><em>Arrow</em></strong>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/accesoServidorApache.png" alt="Acceso servidor Apache" /></p>
+
+<p>Para descubrir más sobre el sitio web, vamos a hacer descubrimientos de directorios/archivos en el servidor. Para ello, utilizaremos la herramienta Gobuster que nos reportará que directorios y archivos válidos podemos acceder.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gobuster <span class="nb">dir</span> <span class="nt">-w</span> /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt <span class="nt">-u</span> http://&lt;IP victima&gt;/ <span class="nt">-x</span> txt,php,html <span class="nt">-t</span> 100 <span class="nt">-r</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/gobusterApache.png" alt="Gobuster servidor Apache" /></p>
+
+<p>Nos ha reportado un directorio accesible: <code class="language-plaintext highlighter-rouge">island</code>. Si accedemos a dicho directorio, podemos ver una página que nos muestra un posible usuario llamado <code class="language-plaintext highlighter-rouge">vigilante</code> y nos dice que sigamos buscando (que es el camino planeado).</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/island/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/directorioIslandServidorApache.png" alt="Directorio Island servidor Apache" /></p>
+
+<p>Vamos a seguir descubriendo más sobre el sitio web. Para ello, utilizaremos nuevamente la herramienta Gobuster que nos reportará que directorios y archivos válidos podemos acceder.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gobuster <span class="nb">dir</span> <span class="nt">-w</span> /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt <span class="nt">-u</span> http://&lt;IP victima&gt;/island <span class="nt">-x</span> txt,php,html <span class="nt">-t</span> 100 <span class="nt">-r</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/gobusterIslandApache.png" alt="Gobuster Island servidor Apache" /></p>
+
+<p>Nos ha reportado un directorio accesible: <code class="language-plaintext highlighter-rouge">2100</code>. Si accedemos a dicho directorio, podemos ver una página explicando como <strong><em>Oliver Queen</em></strong> llegó a la isla.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/island/2100/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/directorio2100ServidorApache.png" alt="Directorio 2100 servidor Apache" /></p>
+
+<p>En el código fuente de dicha página nos muestra un comentario al que nos dice que podemos acceder a un archivo con extensión <code class="language-plaintext highlighter-rouge">.ticket</code>.</p>
+
+<p><img src="/assets/images/thm-writeup-lianyu/codigoFuente2100ServidorApache.png" alt="Código Fuente 2100 servidor Apache" /></p>
+
+<p>Para ello, vamos a utilizar la herramienta llamada <code class="language-plaintext highlighter-rouge">Wfuzz</code> para descubrir el archivo con dicha extensión.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>wfuzz <span class="nt">-w</span> /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt <span class="nt">-u</span> http://&lt;IP victima&gt;/island/2100/FUZZ.ticket <span class="nt">--hc</span> 404
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/wfuzzDirectorio2100.png" alt="Wfuzz Directorio 2100 servidor Apache" /></p>
+
+<p>Nos ha reportado un archivo accesible: <code class="language-plaintext highlighter-rouge">green_arrow.ticket</code>. Si accedemos a dicho archivo, este contiene una cadena hasheada a la que más tarde descifraremos.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/island/2100/green_arrow.ticket
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/directorioGreenArrowServidorApache.png" alt="Archivo green_arrow servidor Apache" /></p>
+
+<p>Vamos a intentar descifrarlo con la herramienta web llamada <code class="language-plaintext highlighter-rouge">CyberChef</code>. Intentando con diferentes tipos de algoritmos, podemos ver que esta cadena está codificada en <code class="language-plaintext highlighter-rouge">base58</code> y nos muestra una posible contraseña (<code class="language-plaintext highlighter-rouge">!#th3h00d</code>).</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://gchq.github.io/CyberChef/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/cyberchefHash.png" alt="CyberChef Hash" /></p>
+
+<h2 id="explotación">Explotación</h2>
+
+<p>Teniendo todos los datos que hemos enumerado en la fase anterior, vamos a intentar acceder por el servidor FTP.</p>
+
+<p>Accedemos por el servicio FTP con las posibles credenciales que hemos obtenido anteriormente (<code class="language-plaintext highlighter-rouge">vigilante:!#th3h00d</code>). Hemos accedido correctamente y nos descargamos dichos archivos que contiene este servidor FTP: <code class="language-plaintext highlighter-rouge">Leave_me_alone.png</code>, <code class="language-plaintext highlighter-rouge">Queen's_Gambit.png</code> y <code class="language-plaintext highlighter-rouge">aa.jpg</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ftp vigilante@&lt;IP victima&gt;
+
+<span class="nb">dir
+
+</span>get Leave_me_alone.png
+
+get Queen<span class="s1">'s_Gambit.png
+
+get aa.jpg
+</span></code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/accesoDescargaFTP.png" alt="Acceso Descarga FTP" /></p>
+
+<p>Además, como podemos ver tenemos permisos para ir al directorio padre de dicha carpeta (o a cualquier directorio del sistema), en el que podemos ver un directorio personal del usuario <code class="language-plaintext highlighter-rouge">slade</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-la</span>
+
+<span class="nb">cd</span> ..
+
+<span class="nb">ls</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/directorioSladeFTP.png" alt="Directorio Slade FTP" /></p>
+
+<p>Luego, vamos a analizar las imágenes por si están utilizando técnicas de esteganografía (ocultar información dentro de archivos).</p>
+
+<p>Analizando la imágen <code class="language-plaintext highlighter-rouge">Leave_me_alone.png</code>, nos aparece que está corrupta y que no se puede mostrar esta <strong><em>Image Magick</em></strong>.</p>
+
+<p><img src="/assets/images/thm-writeup-lianyu/imagenMagickCorrupta.png" alt="Imagen Magick Corrupta" /></p>
+
+<p>Vamos a intentar restaurarla con la herramienta <code class="language-plaintext highlighter-rouge">hexeditor</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hexeditor Leave_me_alone.png
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/hexeditorImagenMagick.png" alt="Hexeditor Imagen Magick" /></p>
+
+<p>Si la abrimos con dicha herramienta, nos dice que es un archivo <code class="language-plaintext highlighter-rouge">XEo</code>, es decir, está corrupta la cabecera de <code class="language-plaintext highlighter-rouge">PNG</code>. Para ello, vamos a modificar los primeros números hexadecimales para definir que es una imagen PNG. La cabecera PNG Magic son las siguientes: <code class="language-plaintext highlighter-rouge">89 50 4E 47 0D 0A 1A 0A</code>.</p>
+
+<p><img src="/assets/images/thm-writeup-lianyu/modificacionCabeceraMagick.png" alt="Modificación Cabecera Magick" /></p>
+
+<p>Una vez modificado, guardamos dichos cambios y mostramos la imágen. Dicha imágen nos dice una posible contraseña (<code class="language-plaintext highlighter-rouge">password</code>).</p>
+
+<p><img src="/assets/images/thm-writeup-lianyu/imagenMagickRestaurada.png" alt="Imagen Magick Restaurada" /></p>
+
+<p>Analizando las otras imágenes, podemos encontrar que en el archivo <code class="language-plaintext highlighter-rouge">aa.jpg</code> se puede utilizar dicha contraseña (<code class="language-plaintext highlighter-rouge">password</code>) para obtener los archivos ocultos dentro.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>steghide extract <span class="nt">-sf</span> aa.jpg
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/steghideArchivoAA.png" alt="Steghide Archivo AA" /></p>
+
+<p>Como podemos ver, nos ha reportado un archivo comprimido llamado <code class="language-plaintext highlighter-rouge">ss.zip</code>. Si lo descomprimimos nos proporciona dos archivos: <code class="language-plaintext highlighter-rouge">passwd.txt</code> y <code class="language-plaintext highlighter-rouge">shado</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>unzip ss.zip
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/descomprimirArchivoSS.png" alt="Descomprimir Archivo SS" /></p>
+
+<p>El archivo <code class="language-plaintext highlighter-rouge">passwd.txt</code> contiene una nota que nos dice que tenemos un visado para ir a la isla.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>passwd.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/archivoPasswd.png" alt="Archivo Passwd" /></p>
+
+<p>El archivo <code class="language-plaintext highlighter-rouge">shado</code> contiene una posible contraseña que podemos utilizar (<code class="language-plaintext highlighter-rouge">M3tahuman</code>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>shado
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/archivoShado.png" alt="Archivo Shado" /></p>
+
+<p>Si probamos a acceder por el servicio SSH con la credenciales que hemos obtenido (<code class="language-plaintext highlighter-rouge">slade:M3tahuman</code>), podemos ver que hemos accedido correctamente con dicho usuario.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh slade@&lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/sshSlade.png" alt="SSH Slade" /></p>
+
+<p>Por último, podemos obtener la flag del usuario (<code class="language-plaintext highlighter-rouge">THM{P30P7E_K33P_53CRET5__C0MPUT3R5_D0N'T}</code>) que se encuentra en su directorio personal.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>user.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/flagUser.png" alt="Flag User" /></p>
+
+<h2 id="post-explotación">Post-explotación</h2>
+
+<p>Ahora que tenemos acceso a la máquina víctima, solo debemos de elevar privilegios hacia el usuario <code class="language-plaintext highlighter-rouge">root</code>. Analizando un poco más la máquina, podemos ver que tenemos permisos de <code class="language-plaintext highlighter-rouge">sudo</code> para ejecutar <code class="language-plaintext highlighter-rouge">/usr/bin/pkexec</code> con el usuario <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-l</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/sudoPermisos.png" alt="Sudo Permisos" /></p>
+
+<p>Investigando, podemos encontrar en la página de <strong><em>CTFOBins</em></strong> un payload para aprovechar dichos permisos en el binario de <code class="language-plaintext highlighter-rouge">pkexec</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://gtfobins.org/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/pkexecCTFOBins.png" alt="Pkexec CTFOBins" /></p>
+
+<p>Para obtener una shell de <code class="language-plaintext highlighter-rouge">root</code> mediante dicha vulnerabilidad, solo debemos de ejecutar dicho payload y nos proporcionará dicha shell.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>pkexec /bin/bash
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/shellRoot.png" alt="Shell Root" /></p>
+
+<p>Por último, podemos obtener la flag de root (<code class="language-plaintext highlighter-rouge">THM{MY_W0RD_I5_MY_B0ND_IF_I_ACC3PT_YOUR_CONTRACT_THEN_IT_WILL_BE_COMPL3TED_OR_I'LL_BE_D34D}</code>) del archivo <code class="language-plaintext highlighter-rouge">root.txt</code> en su directorio personal.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /root/root.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-lianyu/flagRoot.png" alt="Flag Root" /></p>
+
+<h2 id="conclusión">Conclusión</h2>
+
+<p>En esta máquina se combinan técnicas de enumeración web y análisis de archivos, donde a través de rutas ocultas y esteganografía se obtienen credenciales válidas para acceder al sistema.</p>
+
+<p>Una vez dentro, la escalada de privilegios se consigue aprovechando permisos <code class="language-plaintext highlighter-rouge">sudo</code> sobre <code class="language-plaintext highlighter-rouge">pkexec</code>, lo que permite ejecutar comandos como <code class="language-plaintext highlighter-rouge">root</code> y obtener control total de la máquina.</p>
+
+</div>
+
+</div>
+  </main>
+  <footer class="mt-auto py-3 text-center">
+
+  <small class="text-muted mb-2">
+    <i class="fas fa-code"></i> with <i class="fas fa-heart"></i>
+    by <strong>Dryke</strong>
+  </small>
+
+  <div class="container-fluid justify-content-center"><a class="social mx-1"  href="mailto:sergiogonzaleznoria48@gmail.com"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#db4437'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fas fa-envelope fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.github.com/dryke48"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#333333'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-github fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.linkedin.com/in/sergio-gonzalez-noria"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#007bb5'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-linkedin-in fa-1x"></i>
+    </a>
+
+</div><small id="attribution">
+    theme <a href="https://github.com/yousinix/portfolYOU">portfolYOU</a>
+  </small>
+
+</footer>
+
+  
+  <!-- GitHub Buttons -->
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+<!-- jQuery CDN -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+<!-- Popper.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.6/umd/popper.min.js"></script>
+
+<!-- Bootstrap JS CDN -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<!-- wow.js CDN & Activation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.js"></script>
+<script> new WOW().init(); </script>
+
+<!-- Initialize all tooltips -->
+<script>
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+})
+</script>
+</body>
+
+</html>

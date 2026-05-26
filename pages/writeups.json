@@ -1,0 +1,16 @@
+---
+layout: null
+permalink: /writeups.json
+---
+
+[
+  {% for writeup in site.writeups %}
+    {
+      "title": "{{ writeup.title | escape }}",
+      "category": "{{ writeup.categories | join: ', ' }}",
+      "tags": "{{ writeup.tags | join: ', ' }}",
+      "url": "{{ writeup.url | relative_url }}",
+      "date": "{{ writeup.date }}"
+    }{% unless forloop.last %},{% endunless %}
+  {% endfor %}
+]

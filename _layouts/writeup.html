@@ -1,0 +1,40 @@
+---
+layout: page
+---
+
+<div class="writeup-header mb-4">
+
+  <h1>{{ page.title }}</h1>
+
+  {% if page.date %}
+    <p class="text-muted">
+      <i class="far fa-calendar"></i>
+      {{ page.date | date: "%d/%m/%Y" }}
+    </p>
+  {% endif %}
+
+  {% if page.categories %}
+    <div class="mb-2">
+      {% for category in page.categories %}
+        <span class="badge bg-primary">
+          {{ category }}
+        </span>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if page.tags %}
+    <div class="mb-3">
+      {% for tag in page.tags %}
+        <span class="badge bg-secondary">
+          {{ tag }}
+        </span>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</div>
+
+<div class="writeup-content">
+  {{ content }}
+</div>

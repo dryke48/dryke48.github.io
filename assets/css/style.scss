@@ -1,0 +1,41 @@
+---
+---
+
+@import "portfolYOU";
+
+#attribution {
+    display: none !important;
+}
+
+.writeup-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.writeup-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.writeup-card img {
+  height: 180px;
+  object-fit: cover;
+}
+
+#writeups-results-container li {
+  border: 1px solid rgba(0,0,0,0.1);
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+
+#writeups-results-container a {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.navbar-nav .nav-link::after {
+    background-color: #28a745;
+}
+
+.navbar-brand::after {
+    background-color: #28a745;
+}

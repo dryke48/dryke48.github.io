@@ -1,0 +1,31 @@
+- name: Python
+  percentage: 70
+  color: primary
+
+- name: Java
+  percentage: 55
+  color: secondary
+
+- name: JavaScript
+  percentage: 70
+  color: warning
+
+- name: TypeScript
+  percentage: 60
+  color: info
+
+- name: Node.js
+  percentage: 65
+  color: success
+
+- name: Angular
+  percentage: 60
+  color: primary
+
+- name: Express
+  percentage: 60
+  color: secondary
+
+- name: MySQL
+  percentage: 65
+  color: info

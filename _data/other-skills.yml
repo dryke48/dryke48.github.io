@@ -1,0 +1,43 @@
+- name: Nmap y enumeración de servicios
+  percentage: 80
+  color: primary
+
+- name: Gobuster y Wfuzz
+  percentage: 70
+  color: warning
+
+- name: Burp Suite
+  percentage: 70
+  color: danger
+
+- name: Metasploit
+  percentage: 65
+  color: danger
+
+- name: Hydra y John the Ripper
+  percentage: 65
+  color: secondary
+
+- name: Linux (CLI y administración)
+  percentage: 80
+  color: primary
+
+- name: Sistemas Windows
+  percentage: 65
+  color: info
+
+- name: Wireshark
+  percentage: 70
+  color: info
+
+- name: Active Directory (configuración básica de laboratorio)
+  percentage: 60
+  color: secondary
+
+- name: Docker y virtualización (VMware / VirtualBox)
+  percentage: 75
+  color: success
+
+- name: Git (ramas básicas y proyectos)
+  percentage: 65
+  color: secondary

@@ -1,0 +1,36 @@
+<!-- Collect tags from all writeups -->
+{%- assign tags = blank -%}
+{%- for writeup in site.writeups -%}
+  {%- assign writeup_tags = writeup.tags | join:'|' | append:'|' -%}
+  {%- if writeup_tags != '|' -%}
+    {%- assign tags = tags | append:writeup_tags -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign tags = tags | split:'|' | uniq | sort -%}
+
+<!-- List tags & related writeups -->
+{% for tag in tags %}
+<div class="py-3">
+  <h4 id="{{ tag | slugify }}">{{ tag }}</h4>
+  <ol>
+  {% for writeup in site.writeups %}
+    {%- if writeup.tags contains tag -%}
+
+      <a href="{{ writeup.url | relative_url }}">
+        <li>{{ writeup.title }}</li>
+      </a>
+
+      <small class="text-muted">
+        - {{ writeup.date | date_to_long_string }}
+      </small>
+
+      <br/>
+
+    {%- endif -%}
+  {% endfor %}
+  </ol>
+</div>
+
+<hr class="bg-light">
+
+{% endfor %}

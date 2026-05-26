@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<!--
+  portfolYOU Jekyll theme by yousinix
+  Free for personal and commercial use under the MIT license
+  https://github.com/yousinix/portfolYOU
+-->
+
+<html lang="en" class="h-100">
+
+<head>
+
+  
+  
+  
+
+  
+
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Relevant - TryHackMe">
+  <meta property="og:description" content="Cybersecurity Researcher, Pentester and Developer.">
+  <meta property="og:image" content="/assets/images/profile.png">
+
+  <title>Relevant - TryHackMe</title>
+  <meta name="description" content="Cybersecurity Researcher, Pentester and Developer.">
+
+  <link rel="shortcut icon" type="image/x-icon" href="/assets/favicon.ico">
+
+  <!-- Theme style -->
+  <script src="/assets/js/theme.js"></script>
+
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+
+  <!-- Bootstrap CSS CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+
+  <!-- Animate CSS CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+</head>
+
+
+<body class="h-100 d-flex flex-column">
+
+  <main class="flex-shrink-0 container mt-5">
+    <nav class="navbar navbar-expand-lg navbar-themed">
+
+  <a class="navbar-brand" href="/"><h5><b>Dryke</b></h5></a>
+
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+    <i class="fas fa-1x fa-bars text-themed"></i>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+    <div class="navbar-nav ml-auto"><a class="nav-item nav-link active" href="/writeups/">Writeups</a>
+
+      <a class="nav-item nav-link " href="/about/">About Me</a>
+
+      
+
+      <a class="nav-item nav-link" href="https://github.com/dryke48" target="_blank">
+        <i class="fab fa-github"></i>
+      </a>
+
+      <span id="theme-toggler" class="nav-item nav-link" role="button" onclick="toggleTheme()"></span>
+    </div>
+  </div>
+
+</nav>
+
+    <div class="col-lg-10 mx-auto mt-5 markdown-body">
+  <div class="writeup-header mb-4">
+
+  <h1>Relevant - TryHackMe</h1>
+
+  
+    <p class="text-muted">
+      <i class="far fa-calendar"></i>
+      04/04/2026
+    </p>
+  
+
+  
+    <div class="mb-2">
+      
+        <span class="badge bg-primary">
+          TryHackMe
+        </span>
+      
+    </div>
+  
+
+  
+    <div class="mb-3">
+      
+        <span class="badge bg-secondary">
+          Windows
+        </span>
+      
+        <span class="badge bg-secondary">
+          SMB
+        </span>
+      
+        <span class="badge bg-secondary">
+          IIS
+        </span>
+      
+        <span class="badge bg-secondary">
+          File Upload
+        </span>
+      
+        <span class="badge bg-secondary">
+          Reverse Shell
+        </span>
+      
+        <span class="badge bg-secondary">
+          SeImpersonatePrivilege
+        </span>
+      
+    </div>
+  
+
+</div>
+
+<div class="writeup-content">
+  <p><img src="/assets/images/thm-writeup-relevant/relevant_logo.png" alt="Logo Máquina Relevant" /></p>
+
+<p>Para resolver Relevant se enumeró un recurso SMB accesible sin autenticación que contenía credenciales en <code class="language-plaintext highlighter-rouge">base64</code>. Además, se identificaron permisos de escritura en el recurso compartido, lo que permitió subir una reverse shell ASPX y obtener acceso al sistema. Finalmente, se explotó el privilegio <code class="language-plaintext highlighter-rouge">SeImpersonatePrivilege</code> mediante PrintSpoofer para escalar privilegios a <code class="language-plaintext highlighter-rouge">NT AUTHORITY\SYSTEM</code>.</p>
+
+<h2 id="reconocimiento">Reconocimiento</h2>
+
+<p>Primero, realizamos un escaneo con Nmap para descubrir los puertos y servicios que están expuestos en la máquina.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-p-</span> <span class="nt">--open</span> <span class="nt">-sVC</span> <span class="nt">--min-rate</span> 5000 <span class="nt">-n</span> <span class="nt">-Pn</span> &lt;IP victima&gt;
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/scanPorts1.png" alt="Escaneo puertos Nmap 1" /></p>
+
+<p><img src="/assets/images/thm-writeup-relevant/scanPorts2.png" alt="Escaneo puertos Nmap 2" /></p>
+
+<p>Como podemos ver, nos ha reportado varios puertos abiertos, los más destacables son; el puerto 80 servidor HTTP Microsoft IIS, los puertos 139/445 de SMB (nos permiten compartir archivos por red), el puerto 3389 RDP y el puerto 49663 servidor HTTP Microsoft IIS.</p>
+
+<h2 id="enumeración">Enumeración</h2>
+
+<p>Una vez hemos comprobado qué puertos están abiertos y que se está ejecutando en ellos, vamos a indagar más.</p>
+
+<p>Primero, los puertos 139 / 445 de SMB nos permite enumerar y acceder a recursos compartidos de la máquina víctima. Si accedemos a dichos recursos sin credenciales, podemos encontrar una carpeta llamada <code class="language-plaintext highlighter-rouge">nt4wrksv</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>smbclient <span class="nt">-L</span> //&lt;IP victima&gt;/ <span class="nt">-N</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/smbRecursos.png" alt="SMB Recursos" /></p>
+
+<p>Si accedemos a dicha carpeta compartida, podemos ver un archivo llamado <code class="language-plaintext highlighter-rouge">passwords.txt</code>. Nos lo podemos descargar para más tarde mirar su contenido.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>smbclient //&lt;IP victima&gt;/nt4wrksv <span class="nt">-N</span>
+
+<span class="nb">ls
+
+</span>get passwords.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/smbDescargaRecurso.png" alt="SMB Descarga Recurso" /></p>
+
+<p>Si accedemos al archivo descargado <code class="language-plaintext highlighter-rouge">passwords.txt</code>, podemos ver unas posibles credenciales, pero están cifradas.</p>
+
+<p><img src="/assets/images/thm-writeup-relevant/archivoPasswordsCredenciales.png" alt="Archivo Passwords Credenciales" /></p>
+
+<p>Parece que están cifradas con el algoritmo <code class="language-plaintext highlighter-rouge">base64</code>, con la ayuda de herramientas podemos intentar descifrarlas.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"Qm9iIC0gIVBAJCRXMHJEITEyMw=="</span> | <span class="nb">base64</span> <span class="nt">-d</span> <span class="o">&gt;</span> credentials.txt
+
+<span class="nb">echo</span> <span class="s2">"QmlsbCAtIEp1dzRubmFNNG40MjA2OTY5NjkhJCQk"</span> | <span class="nb">base64</span> <span class="nt">-d</span> <span class="o">&gt;&gt;</span> credentials.txt
+
+<span class="nb">cat </span>credentials.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/base64Descifrar.png" alt="Base64 Descifrar" /></p>
+
+<p><img src="/assets/images/thm-writeup-relevant/credencialesBase64.png" alt="Credenciales Base64" /></p>
+
+<p>Nos ha dado unas posibles credenciales para poder acceder a la máquina víctima; <code class="language-plaintext highlighter-rouge">Bob - !P@$$W0rD!123</code> y <code class="language-plaintext highlighter-rouge">Bill - Juw4nnaM4n420696969!$$$</code>.</p>
+
+<p>Además, vamos a comprobar si tenemos la posibilidad de subir archivos a través de dicho servicio SMB. Para ello, solo debemos de intentar crear un directorio llamado <code class="language-plaintext highlighter-rouge">test</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir test
+
+dir</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/creacionDirectorioSMB.png" alt="Creación Directorio SMB" /></p>
+
+<p>Como podemos ver, tenemos permisos de escritura en dicho directorio compartido. Esto puede ser una vía potencial para comprometer dicha máquina, especialmente si el recurso compartido está expuesto a través de un servidor web, ya que puede permitir la ejecución remota de código.</p>
+
+<p>Segundo, el puerto 3389 RDP es un protocolo que nos permite acceder mediante una interfaz gráfica al equipo víctima, para acceder necesitamos credenciales válidas.</p>
+
+<p>Por último, los puertos 80 y 49663 HTTP está corriendo un servidor Microsoft IIS. Si accedemos mediante el navegador a dichos servicio, podemos ver que son dos páginas por defecto de IIS. Parece que son idénticas y no contienen nada, ya que al hacer una enumeración de directorios y archivos no nos aparece nada.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;/
+
+http://&lt;IP victima&gt;:49663/
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/accesosIIS.png" alt="Accesos IIS" /></p>
+
+<p>En este caso, vamos a volver a nuestros pasos para analizar todos los datos que hemos recogido. Si recordamos el archivo <code class="language-plaintext highlighter-rouge">passwords.txt</code> que descargamos, podemos ver que se encuentra en un directorio compartido llamado <code class="language-plaintext highlighter-rouge">nt4wrksv</code>. Esto quiere decir que es posible que se pueda acceder a estos recursos desde los servidores web. Si accedemos al recurso desde el servidor alojado en el puerto 49663, podemos ver el contenido de dicho archivo.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;:49663/nt4wrksv/passwords.txt
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/accesoPasswordsIIS.png" alt="Acceso Passwords IIS" /></p>
+
+<h2 id="explotación">Explotación</h2>
+
+<p>Teniendo todos los datos que hemos enumerado en la fase anterior, Primero, probamos con las credenciales obtenidas a acceder mediante el protocolo RDP, pero no nos deja acceder a la máquina víctima.</p>
+
+<p>Por tanto, vamos a ganar acceso mediante una reverse shell. Vamos a subir un archivo <code class="language-plaintext highlighter-rouge">.aspx</code>, ya que el servidor interpreta <code class="language-plaintext highlighter-rouge">ASP .NET</code>, que nos entable una conexión remota y nos proporcione una shell.</p>
+
+<p>Para ello, existe un repositorio que nos proporciona dicha reverse shell, el archivo se llama <code class="language-plaintext highlighter-rouge">shell.aspx</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://github.com/borjmz/aspx-reverse-shell
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/githubReverseShell.png" alt="Github Reverse Shell" /></p>
+
+<p>Una vez lo tengamos descargado, tenemos que modificarlo para que nos entable la reverse shell correctamente. Solo debemos de especificar el puerto y la ip de la máquina atacante.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nano shell.aspx
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/modificacionReverseShell.png" alt="Modificación Reverse Shell" /></p>
+
+<p>Por último solo tenemos que subir el archivo <code class="language-plaintext highlighter-rouge">shell.aspx</code> desde el servicio SMB al que teníamos permisos de escritura.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>put shell.aspx
+
+<span class="nb">dir</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/subidaReverseShell.png" alt="Subida Reverse Shell" /></p>
+
+<p>Una vez subido el archivo, solo debemos de ponernos en escucha por el puerto especificado (<strong><em>4444</em></strong>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rlwrap nc <span class="nt">-lvnp</span> 4444
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/netcatEscuchando.png" alt="Netcat Escuchando" /></p>
+
+<p>Por último, accedemos a dicho recurso mediante el servidor Microsoft IIS. Esto ejecutará la reverse shell y nos entablará dicha conexión por el puerto al que estamos escuchando.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://&lt;IP victima&gt;:49663/nt4wrksv/shell.aspx
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/accesoShellIIS.png" alt="Acceso Shell IIS" /></p>
+
+<p><img src="/assets/images/thm-writeup-relevant/reverseShell.png" alt="Reverse Shell" /></p>
+
+<p>Con esto hemos ganado acceso a la máquina víctima con el usuario <code class="language-plaintext highlighter-rouge">iis apppool\defaultapppool</code>, y podemos acceder a la flag de usuario que se encuentra en el directorio <code class="language-plaintext highlighter-rouge">C:\Users\bob\Desktop\user.txt</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>THM{fdk4ka34vk346ksxfr21tg789ktf45}
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/flagUsuario.png" alt="Flag Usuario" /></p>
+
+<h2 id="post-explotación">Post-explotación</h2>
+
+<p>Ahora que tenemos acceso a la máquina víctima, solo debemos de elevar privilegios hacia el usuario <code class="language-plaintext highlighter-rouge">NT AUTHORITY\SYSTEM</code>. Analizando un poco más la máquina, podemos ver que tenemos privilegios de <code class="language-plaintext highlighter-rouge">SeImpersonatePrivilege</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">whoami</span> /priv
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/privilegiosUsuario.png" alt="Privilegios Usuario" /></p>
+
+<p>Este privilegio permite a un proceso suplantar la identidad de otro usuario tras autenticarse, lo que puede ser aprovechado para escalar privilegios. En entornos Windows, es común explotar este permiso mediante técnicas como <em>token impersonation</em>, utilizando herramientas como <strong>Juicy Potato</strong> o <strong>PrintSpoofer</strong>, que permiten obtener una shell con privilegios de <code class="language-plaintext highlighter-rouge">NT AUTHORITY\SYSTEM</code>.</p>
+
+<p>Utilizaremos la herramienta <strong><em>PrintSpoofer</em></strong> para explotar dicho privilegio. Para ello, nos descargamos la herramienta a través del enlace al repositorio de GitHub. Nos descargamos el archivo <code class="language-plaintext highlighter-rouge">PrintSpoofer64.exe</code> para la arquitectura <code class="language-plaintext highlighter-rouge">x64</code> para que funcione correctamente en dicha máquina.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://github.com/itm4n/PrintSpoofer/releases/tag/v1.0
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/descargaPrintSpoofer64.png" alt="Descarga PrintSpoofer64" /></p>
+
+<p>Ahora, subimos dicha herramienta a través del servicio SMB, como hicimos para entablar dicha reverse shell.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>put PrintSpoofer64.exe
+
+<span class="nb">dir</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/subidaPrintSpoofer64.png" alt="Subida PrintSpoofer64" /></p>
+
+<p>Estos recursos se encuentran en la ruta <code class="language-plaintext highlighter-rouge">C:\inetpub\wwwroot\nt4wrksv</code>.</p>
+
+<p><img src="/assets/images/thm-writeup-relevant/directorioSMB.png" alt="Directorio SMB" /></p>
+
+<p>Ejecutamos dicha herramienta <code class="language-plaintext highlighter-rouge">PrintSpoofer64.exe</code>, esto aprovechará dichos privilegios y nos proporcionará dicha shell con permisos de <code class="language-plaintext highlighter-rouge">NT AUTHORITY\SYSTEM</code>, es decir, somos Administradores.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PrintSpoofer64.exe <span class="nt">-i</span> <span class="nt">-c</span> powershell
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/powershellAdministrador.png" alt="PowerShell Administrador" /></p>
+
+<p>Por último, podemos acceder a la flag de Administrador en el directorio <code class="language-plaintext highlighter-rouge">C:\Users\Administrator\Desktop\root.txt</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>THM{1fk5kf469devly1gl320zafgl345pv}
+</code></pre></div></div>
+
+<p><img src="/assets/images/thm-writeup-relevant/flagRoot.png" alt="Flag Root" /></p>
+
+<h2 id="conclusión">Conclusión</h2>
+
+<p>En esta máquina se identificó un recurso SMB accesible sin autenticación que exponía información sensible mediante credenciales en <code class="language-plaintext highlighter-rouge">base64</code>. Aunque estas no fueron válidas para acceder al sistema, evidencian una mala gestión de la información. Además, se detectaron permisos de escritura en el recurso compartido, lo que permitió subir una reverse shell ASPX y obtener acceso al sistema. Finalmente, se aprovechó el privilegio <code class="language-plaintext highlighter-rouge">SeImpersonatePrivilege</code> mediante <strong><em>PrintSpoofer</em></strong> para escalar privilegios hasta <code class="language-plaintext highlighter-rouge">NT AUTHORITY\SYSTEM</code>, comprometiendo completamente la máquina.</p>
+
+</div>
+
+</div>
+  </main>
+  <footer class="mt-auto py-3 text-center">
+
+  <small class="text-muted mb-2">
+    <i class="fas fa-code"></i> with <i class="fas fa-heart"></i>
+    by <strong>Dryke</strong>
+  </small>
+
+  <div class="container-fluid justify-content-center"><a class="social mx-1"  href="mailto:sergiogonzaleznoria48@gmail.com"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#db4437'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fas fa-envelope fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.github.com/dryke48"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#333333'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-github fa-1x"></i>
+    </a><a class="social mx-1"  href="https://www.linkedin.com/in/sergio-gonzalez-noria"
+       style="color: #6c757d"
+       onMouseOver="this.style.color='#007bb5'"
+       onMouseOut="this.style.color='#6c757d'">
+      <i class="fab fa-linkedin-in fa-1x"></i>
+    </a>
+
+</div><small id="attribution">
+    theme <a href="https://github.com/yousinix/portfolYOU">portfolYOU</a>
+  </small>
+
+</footer>
+
+  
+  <!-- GitHub Buttons -->
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+<!-- jQuery CDN -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+<!-- Popper.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.6/umd/popper.min.js"></script>
+
+<!-- Bootstrap JS CDN -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<!-- wow.js CDN & Activation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.js"></script>
+<script> new WOW().init(); </script>
+
+<!-- Initialize all tooltips -->
+<script>
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+})
+</script>
+</body>
+
+</html>
