@@ -119,17 +119,77 @@
 <script src="https://cdn.jsdelivr.net/npm/simple-jekyll-search@latest/dest/simple-jekyll-search.min.js"></script>
 
 <script>
+  const OS_TAGS = ["Linux", "Windows"];
+
   SimpleJekyllSearch({
     searchInput: document.getElementById('writeups-search-input'),
     resultsContainer: document.getElementById('writeups-results-container'),
+
     searchResultTemplate: `
       <li class="list-group-item">
-        <a href="{url}">{title}</a>
-        <small class="d-block text-muted">{date}</small>
+
+        <a href="{url}" class="font-weight-bold">
+          {title}
+        </a>
+
+        <small class="d-block text-muted">
+          <i class="far fa-calendar"></i> {date}
+        </small>
+
+        <div class="mt-2 tags-container">
+          {tags}
+        </div>
+
       </li>
     `,
+
     noResultsText: '<li class="list-group-item disabled">No se encontraron resultados</li>',
     json: '/writeups.json'
+  });
+
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.getElementById('writeups-results-container');
+
+    const observer = new MutationObserver(() => {
+
+      container.querySelectorAll('.tags-container').forEach(el => {
+
+        if (el.dataset.done) return;
+
+        let tags = el.textContent.split(',').map(t => t.trim());
+
+        const os = [];
+        const rest = [];
+
+        tags.forEach(tag => {
+          if (OS_TAGS.includes(tag)) {
+            os.push(tag);
+          } else {
+            rest.push(tag);
+          }
+        });
+
+        tags = [...os, ...rest];
+
+        el.innerHTML = tags.map(tag => {
+          if (OS_TAGS.includes(tag)) {
+            return `<span class="badge bg-os mr-1 mb-1">${tag}</span>`;
+          }
+          return `<span class="badge bg-secondary mr-1 mb-1">${tag}</span>`;
+        }).join('');
+
+        el.dataset.done = "true";
+      });
+
+    });
+
+    observer.observe(container, {
+      childList: true,
+      subtree: true
+    });
+
   });
 </script>
 
@@ -158,27 +218,68 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 19/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 19/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">Apache</span>
         
-          <span class="badge bg-secondary">FTP</span>
+
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">Steganography</span>
+
         
-          <span class="badge bg-secondary">Sudo</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
         
-          <span class="badge bg-secondary">Bruteforce</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Apache</span>
+          
+
         
-          <span class="badge bg-secondary">Information Disclosure</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">FTP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Steganography</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Sudo</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Bruteforce</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Information Disclosure</span>
+          
+
         
       </div>
 
@@ -210,23 +311,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 19/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 19/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">FTP</span>
         
-          <span class="badge bg-secondary">Steganography</span>
+
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">pkexec</span>
+
         
-          <span class="badge bg-secondary">Information Disclosure</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">FTP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Steganography</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">pkexec</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Information Disclosure</span>
+          
+
         
       </div>
 
@@ -258,23 +392,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 18/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 18/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">Information Disclosure</span>
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">File Exposure</span>
+
         
-          <span class="badge bg-secondary">Sudo</span>
+
         
-          <span class="badge bg-secondary">Wget</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Information Disclosure</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">File Exposure</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Sudo</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Wget</span>
+          
+
         
       </div>
 
@@ -306,29 +473,74 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 17/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 17/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">CMS</span>
         
-          <span class="badge bg-secondary">SweetRice</span>
+
         
-          <span class="badge bg-secondary">Information Disclosure</span>
+
         
-          <span class="badge bg-secondary">Password Cracking</span>
+
         
-          <span class="badge bg-secondary">File Upload</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
         
-          <span class="badge bg-secondary">RCE</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">CMS</span>
+          
+
         
-          <span class="badge bg-secondary">Reverse Shell</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SweetRice</span>
+          
+
         
-          <span class="badge bg-secondary">Sudo</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Information Disclosure</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Password Cracking</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">File Upload</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RCE</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Reverse Shell</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Sudo</span>
+          
+
         
       </div>
 
@@ -360,23 +572,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 17/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 17/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">Fuel CMS</span>
         
-          <span class="badge bg-secondary">RCE</span>
+
         
-          <span class="badge bg-secondary">Reverse Shell</span>
+
         
-          <span class="badge bg-secondary">Default Credentials</span>
+
         
-          <span class="badge bg-secondary">Credential Reuse</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Fuel CMS</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RCE</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Reverse Shell</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Default Credentials</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Credential Reuse</span>
+          
+
         
       </div>
 
@@ -408,25 +653,62 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 13/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 13/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">SSH</span>
         
-          <span class="badge bg-secondary">Apache</span>
+
         
-          <span class="badge bg-secondary">Information Disclosure</span>
+
         
-          <span class="badge bg-secondary">Password Cracking</span>
+
         
-          <span class="badge bg-secondary">LXD</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
         
-          <span class="badge bg-secondary">Containers</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Apache</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Information Disclosure</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Password Cracking</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">LXD</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Containers</span>
+          
+
         
       </div>
 
@@ -458,25 +740,62 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 12/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 12/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">FTP</span>
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">RCE</span>
+
         
-          <span class="badge bg-secondary">Reverse Shell</span>
+
         
-          <span class="badge bg-secondary">Wireshark</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
         
-          <span class="badge bg-secondary">Packet Analysis</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">FTP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RCE</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Reverse Shell</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Wireshark</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Packet Analysis</span>
+          
+
         
       </div>
 
@@ -508,23 +827,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 12/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 12/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">PostgreSQL</span>
         
-          <span class="badge bg-secondary">Metasploit</span>
+
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">Credential Reuse</span>
+
         
-          <span class="badge bg-secondary">Lateral Movement</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">PostgreSQL</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Metasploit</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Credential Reuse</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Lateral Movement</span>
+          
+
         
       </div>
 
@@ -556,23 +908,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 12/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 12/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">FTP</span>
         
-          <span class="badge bg-secondary">Anonymous Login</span>
+
         
-          <span class="badge bg-secondary">Bruteforce</span>
+
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">Sudo</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">FTP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Anonymous Login</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Bruteforce</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Sudo</span>
+          
+
         
       </div>
 
@@ -604,23 +989,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 12/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 12/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">FTP</span>
         
-          <span class="badge bg-secondary">Anonymous Login</span>
+
         
-          <span class="badge bg-secondary">Bruteforce</span>
+
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">Sudo</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">FTP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Anonymous Login</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Bruteforce</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Sudo</span>
+          
+
         
       </div>
 
@@ -652,21 +1070,50 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 11/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 11/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">File Upload</span>
         
-          <span class="badge bg-secondary">RCE</span>
+
         
-          <span class="badge bg-secondary">Reverse Shell</span>
+
         
-          <span class="badge bg-secondary">SUID</span>
+
+        
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">File Upload</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RCE</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Reverse Shell</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SUID</span>
+          
+
         
       </div>
 
@@ -698,25 +1145,62 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 11/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 11/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">FTP</span>
         
-          <span class="badge bg-secondary">Bruteforce</span>
+
         
-          <span class="badge bg-secondary">Steganography</span>
+
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">Sudo</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
         
-          <span class="badge bg-secondary">CVE-2019-14287</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">FTP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Bruteforce</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Steganography</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Sudo</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">CVE-2019-14287</span>
+          
+
         
       </div>
 
@@ -748,23 +1232,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 08/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 08/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">Encoding</span>
         
-          <span class="badge bg-secondary">Steganography</span>
+
         
-          <span class="badge bg-secondary">Hash Cracking</span>
+
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">Cron Jobs</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Encoding</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Steganography</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Hash Cracking</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Cron Jobs</span>
+          
+
         
       </div>
 
@@ -796,25 +1313,62 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 05/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 05/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">FTP</span>
         
-          <span class="badge bg-secondary">SMB</span>
+
         
-          <span class="badge bg-secondary">NFS</span>
+
         
-          <span class="badge bg-secondary">ProFTPD</span>
+
         
-          <span class="badge bg-secondary">PATH Hijacking</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
         
-          <span class="badge bg-secondary">SUID</span>
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">FTP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SMB</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">NFS</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">ProFTPD</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">PATH Hijacking</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SUID</span>
+          
+
         
       </div>
 
@@ -846,21 +1400,50 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 05/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 05/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">SMB</span>
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">Weak Passwords</span>
+
         
-          <span class="badge bg-secondary">Bruteforce</span>
+
+        
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SMB</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Weak Passwords</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Bruteforce</span>
+          
+
         
       </div>
 
@@ -892,21 +1475,50 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 05/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 05/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Windows</span>
+
         
-          <span class="badge bg-secondary">OSINT</span>
         
-          <span class="badge bg-secondary">RDP</span>
+
         
-          <span class="badge bg-secondary">Umbraco</span>
+
         
-          <span class="badge bg-secondary">Information Disclosure</span>
+
+        
+
+          
+            <span class="badge bg-os mr-1 mb-1">Windows</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">OSINT</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RDP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Umbraco</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Information Disclosure</span>
+          
+
         
       </div>
 
@@ -938,23 +1550,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 04/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 04/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Windows</span>
+
         
-          <span class="badge bg-secondary">SMB</span>
         
-          <span class="badge bg-secondary">IIS</span>
+
         
-          <span class="badge bg-secondary">File Upload</span>
+
         
-          <span class="badge bg-secondary">Reverse Shell</span>
+
         
-          <span class="badge bg-secondary">SeImpersonatePrivilege</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Windows</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SMB</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">IIS</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">File Upload</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Reverse Shell</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SeImpersonatePrivilege</span>
+          
+
         
       </div>
 
@@ -986,21 +1631,50 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 02/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 02/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Windows</span>
+
         
-          <span class="badge bg-secondary">IIS</span>
         
-          <span class="badge bg-secondary">RDP</span>
+
         
-          <span class="badge bg-secondary">Information Disclosure</span>
+
         
-          <span class="badge bg-secondary">CVE-2017-0213</span>
+
+        
+
+          
+            <span class="badge bg-os mr-1 mb-1">Windows</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">IIS</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RDP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Information Disclosure</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">CVE-2017-0213</span>
+          
+
         
       </div>
 
@@ -1032,23 +1706,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 01/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 01/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">Subrion</span>
         
-          <span class="badge bg-secondary">RCE</span>
+
         
-          <span class="badge bg-secondary">SMB</span>
+
         
-          <span class="badge bg-secondary">WebShell</span>
+
         
-          <span class="badge bg-secondary">Credential Reuse</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Subrion</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RCE</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SMB</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">WebShell</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Credential Reuse</span>
+          
+
         
       </div>
 
@@ -1080,21 +1787,50 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 01/04/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 01/04/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Linux</span>
+
         
-          <span class="badge bg-secondary">Apache</span>
         
-          <span class="badge bg-secondary">SSH</span>
+
         
-          <span class="badge bg-secondary">Bruteforce</span>
+
         
-          <span class="badge bg-secondary">Sudo</span>
+
+        
+
+          
+            <span class="badge bg-os mr-1 mb-1">Linux</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Apache</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SSH</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Bruteforce</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Sudo</span>
+          
+
         
       </div>
 
@@ -1126,23 +1862,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 31/03/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 31/03/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Windows</span>
+
         
-          <span class="badge bg-secondary">IIS</span>
         
-          <span class="badge bg-secondary">CVE-2019-1388</span>
+
         
-          <span class="badge bg-secondary">RDP</span>
+
         
-          <span class="badge bg-secondary">Information Disclosure</span>
+
         
-          <span class="badge bg-secondary">UAC Bypass</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Windows</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">IIS</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">CVE-2019-1388</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RDP</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Information Disclosure</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">UAC Bypass</span>
+          
+
         
       </div>
 
@@ -1174,23 +1943,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 30/03/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 30/03/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">Windows</span>
+
         
-          <span class="badge bg-secondary">Metasploit</span>
         
-          <span class="badge bg-secondary">CVE-2004-1561</span>
+
         
-          <span class="badge bg-secondary">RCE</span>
+
         
-          <span class="badge bg-secondary">Icecast</span>
+
         
-          <span class="badge bg-secondary">Buffer-Overflow</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Windows</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Metasploit</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">CVE-2004-1561</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RCE</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Icecast</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Buffer-Overflow</span>
+          
+
         
       </div>
 
@@ -1222,23 +2024,56 @@
 
     <div class="mt-auto">
 
-      <small class="text-secondary">
-        📅 14/03/2026
-      </small>
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 14/03/2026
+    </small>
 
       <div class="mt-2">
         
-          <span class="badge bg-secondary">SMB</span>
+
         
-          <span class="badge bg-secondary">Windows</span>
         
-          <span class="badge bg-secondary">MS17-010</span>
+
         
-          <span class="badge bg-secondary">EternalBlue</span>
+
         
-          <span class="badge bg-secondary">RCE</span>
+
         
-          <span class="badge bg-secondary">Metasploit</span>
+
+          
+            <span class="badge bg-os mr-1 mb-1">Windows</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">SMB</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">MS17-010</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">EternalBlue</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">RCE</span>
+          
+
+        
+
+          
+            <span class="badge bg-secondary mr-1 mb-1">Metasploit</span>
+          
+
         
       </div>
 

@@ -59,16 +59,76 @@
 <script src="https://cdn.jsdelivr.net/npm/simple-jekyll-search@latest/dest/simple-jekyll-search.min.js"></script>
 
 <script>
+  const OS_TAGS = ["Linux", "Windows"];
+
   SimpleJekyllSearch({
     searchInput: document.getElementById('writeups-search-input'),
     resultsContainer: document.getElementById('writeups-results-container'),
+
     searchResultTemplate: `
       <li class="list-group-item">
-        <a href="{url}">{title}</a>
-        <small class="d-block text-muted">{date}</small>
+
+        <a href="{url}" class="font-weight-bold">
+          {title}
+        </a>
+
+        <small class="d-block text-muted">
+          <i class="far fa-calendar"></i> {date}
+        </small>
+
+        <div class="mt-2 tags-container">
+          {tags}
+        </div>
+
       </li>
     `,
+
     noResultsText: '<li class="list-group-item disabled">No se encontraron resultados</li>',
     json: '{{ "/writeups.json" | relative_url }}'
+  });
+
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.getElementById('writeups-results-container');
+
+    const observer = new MutationObserver(() => {
+
+      container.querySelectorAll('.tags-container').forEach(el => {
+
+        if (el.dataset.done) return;
+
+        let tags = el.textContent.split(',').map(t => t.trim());
+
+        const os = [];
+        const rest = [];
+
+        tags.forEach(tag => {
+          if (OS_TAGS.includes(tag)) {
+            os.push(tag);
+          } else {
+            rest.push(tag);
+          }
+        });
+
+        tags = [...os, ...rest];
+
+        el.innerHTML = tags.map(tag => {
+          if (OS_TAGS.includes(tag)) {
+            return `<span class="badge bg-os mr-1 mb-1">${tag}</span>`;
+          }
+          return `<span class="badge bg-secondary mr-1 mb-1">${tag}</span>`;
+        }).join('');
+
+        el.dataset.done = "true";
+      });
+
+    });
+
+    observer.observe(container, {
+      childList: true,
+      subtree: true
+    });
+
   });
 </script>

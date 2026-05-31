@@ -10,7 +10,7 @@ permalink: /writeups.json
       "category": "{{ writeup.categories | join: ', ' }}",
       "tags": "{{ writeup.tags | join: ', ' }}",
       "url": "{{ writeup.url | relative_url }}",
-      "date": "{{ writeup.date }}"
+      "date": "{{ writeup.date | date: "%d/%m/%Y" }}"
     }{% unless forloop.last %},{% endunless %}
   {% endfor %}
 ]

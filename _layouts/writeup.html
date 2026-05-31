@@ -16,7 +16,7 @@ layout: page
   {% if page.categories %}
     <div class="mb-2">
       {% for category in page.categories %}
-        <span class="badge bg-primary">
+        <span class="badge badge-platform">
           {{ category }}
         </span>
       {% endfor %}
@@ -24,13 +24,42 @@ layout: page
   {% endif %}
 
   {% if page.tags %}
+
+    {% assign os_tags_list = "Linux,Windows" | split: "," %}
+
+    {% assign os_tags = "" | split: "" %}
+    {% assign rest_tags = "" | split: "" %}
+
+    {% for tag in page.tags %}
+
+      {% if os_tags_list contains tag %}
+        {% assign os_tags = os_tags | push: tag %}
+      {% else %}
+        {% assign rest_tags = rest_tags | push: tag %}
+      {% endif %}
+
+    {% endfor %}
+
+    {% assign ordered_tags = os_tags | concat: rest_tags %}
+
     <div class="mb-3">
-      {% for tag in page.tags %}
-        <span class="badge bg-secondary">
-          {{ tag }}
-        </span>
+
+      {% for tag in ordered_tags %}
+
+        {% if os_tags_list contains tag %}
+          <span class="badge bg-os mr-1 mb-1">
+            {{ tag }}
+          </span>
+        {% else %}
+          <span class="badge bg-secondary mr-1 mb-1">
+            {{ tag }}
+          </span>
+        {% endif %}
+
       {% endfor %}
+
     </div>
+
   {% endif %}
 
 </div>

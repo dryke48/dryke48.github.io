@@ -3,7 +3,7 @@
   color: primary
 
 - name: Java
-  percentage: 55
+  percentage: 65
   color: secondary
 
 - name: JavaScript

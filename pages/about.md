@@ -9,19 +9,18 @@ weight: 4
 
 Hola, soy **{{ site.author.name }}** 👋
 
-Me llamo Sergio González Noria y actualmente estoy empezando mi camino en el mundo de la ciberseguridad. Siempre me ha gustado tocar sistemas, romper cosas (en entornos controlados) y entender cómo funcionan por dentro.
+Me llamo **Sergio González Noria** y actualmente me encuentro en las primeras etapas de mi trayectoria en el ámbito de la ciberseguridad. Desde siempre me ha interesado el funcionamiento interno de los sistemas, así como su análisis y manipulación en entornos controlados.
 
-Empecé viniendo del desarrollo web y la administración de sistemas, y poco a poco me fui metiendo en seguridad ofensiva. Ahora mismo es la parte que más me engancha: ver cómo se encadenan fallos hasta llegar a comprometer un sistema.
+Mi formación y experiencia inicial provienen del desarrollo web y la administración de sistemas, áreas desde las que he ido orientando progresivamente mi perfil hacia la seguridad ofensiva. En la actualidad, es el ámbito que más me motiva, especialmente el análisis de cómo pequeñas vulnerabilidades pueden encadenarse hasta comprometer un sistema.
 
-En el día a día suelo estar bastante metido en laboratorios de **Hack The Box**, **TryHackMe** y **VulnHub**. Es ahí donde realmente aprendo: enumerando servicios, probando vulnerabilidades, rompiendo cosas, y sobre todo entendiendo por qué algo funciona o falla.
+En mi día a día dedico gran parte del tiempo a laboratorios prácticos en plataformas como **Hack The Box**, **TryHackMe** y **VulnHub**, donde desarrollo habilidades técnicas mediante la enumeración de servicios, identificación de vulnerabilidades y explotación controlada, con el objetivo de comprender en profundidad el comportamiento de los sistemas.
 
-Todo lo que voy haciendo lo voy documentando en writeups. No tanto por “enseñar”, sino más bien para no olvidar el proceso y poder ver cómo voy mejorando con el tiempo.
+Todo el trabajo que realizo lo documento en forma de writeups. Más que con un enfoque divulgativo, lo hago como una forma de consolidar conocimientos, no olvidar el proceso seguido y poder medir mi evolución con el tiempo.
 
 ---
 
 ## Áreas de interés
 
-- Seguridad ofensiva
 - Pentesting
 - Red Team
 - Seguridad en aplicaciones web
@@ -34,7 +33,7 @@ Todo lo que voy haciendo lo voy documentando en writeups. No tanto por “enseñ
 
 <div class="row">
 {% include about/skills.html title="Lenguajes de programación" source=site.data.programming-skills %}
-{% include about/skills.html title="Seguridad y herramientas" source=site.data.other-skills %}
+{% include about/skills.html title="Pentesting y herramientas" source=site.data.other-skills %}
 </div>
 
 ---
@@ -47,7 +46,7 @@ Todo lo que voy haciendo lo voy documentando en writeups. No tanto por “enseñ
 
 {% include about/experience-timeline.html %}
 
-## Formación práctica en ciberseguridad ofensiva
+## Experiencia práctica en pentesting
 
 {% include about/security-timeline.html %}
 
@@ -55,4 +54,4 @@ Todo lo que voy haciendo lo voy documentando en writeups. No tanto por “enseñ
 
 ## Objetivo profesional
 
-Ahora mismo mi objetivo es entrar en el mundo profesional de la ciberseguridad, seguir aprendiendo en entornos reales o simulados, y ganar experiencia en todo lo relacionado con seguridad ofensiva.
+Actualmente mi objetivo es incorporarme al ámbito profesional de la ciberseguridad, seguir formándome en entornos reales o simulados y adquirir experiencia en el área del pentesting. Paralelamente, estoy preparando certificaciones técnicas como eJPT para consolidar y validar mis conocimientos.

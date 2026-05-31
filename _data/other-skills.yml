@@ -1,43 +1,47 @@
-- name: Nmap y enumeración de servicios
-  percentage: 80
+- name: Nmap (reconocimiento y enumeración)
+  percentage: 75
   color: primary
 
-- name: Gobuster y Wfuzz
-  percentage: 70
-  color: warning
-
-- name: Burp Suite
+- name: Web Application Pentesting (Burp, Gobuster, Wfuzz)
   percentage: 70
   color: danger
 
-- name: Metasploit
-  percentage: 65
-  color: danger
-
-- name: Hydra y John the Ripper
+- name: Credential Attacks (Responder, Mimikatz)
   percentage: 65
   color: secondary
+
+- name: Privilege Escalation (WinPEAS)
+  percentage: 65
+  color: secondary
+
+- name: Metasploit Framework
+  percentage: 60
+  color: danger
 
 - name: Linux (CLI y administración)
   percentage: 80
   color: primary
 
-- name: Sistemas Windows
+- name: Windows (entornos de laboratorio)
   percentage: 65
   color: info
 
-- name: Wireshark
+- name: Wireshark (análisis de tráfico)
   percentage: 70
   color: info
 
-- name: Active Directory (configuración básica de laboratorio)
+- name: Active Directory (conocimientos básicos)
   percentage: 60
   color: secondary
 
-- name: Docker y virtualización (VMware / VirtualBox)
+- name: Docker y virtualización
   percentage: 75
   color: success
 
-- name: Git (ramas básicas y proyectos)
+- name: Git y control de versiones
   percentage: 65
   color: secondary
+
+- name: Python (scripting)
+  percentage: 50
+  color: warning

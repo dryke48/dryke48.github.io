@@ -469,12 +469,34 @@ body { font-family: "Poppins", sans-serif; }
 
 .writeup-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); }
 
+.writeup-card .card-title a { color: #ffffff !important; text-decoration: none; transition: color 0.2s ease; }
+
+.writeup-card .card-title a:hover { color: #28a745 !important; /* tu verde oliva */ }
+
 .writeup-card img { height: 180px; object-fit: cover; }
 
 #writeups-results-container li { border: 1px solid rgba(0, 0, 0, 0.1); margin-bottom: 8px; border-radius: 8px; }
 
-#writeups-results-container a { text-decoration: none; font-weight: 500; }
+#writeups-results-container .list-group-item a { color: #000000 !important; text-decoration: none; font-weight: 500; transition: color 0.2s ease; }
+
+#writeups-results-container .list-group-item a:hover { color: #28a745 !important; }
 
 .navbar-nav .nav-link::after { background-color: #28a745; }
 
 .navbar-brand::after { background-color: #28a745; }
+
+.bg-os { background-color: #28a745 !important; }
+
+#writeups-search-input + .input-group-append .input-group-text { background-color: #28a745 !important; border-color: #28a745 !important; color: white !important; }
+
+#writeups-search-input + .input-group-append + button.btn-outline-primary { color: #28a745 !important; border-color: #28a745 !important; }
+
+#writeups-search-input + .input-group-append + button.btn-outline-primary:hover { background-color: #28a745 !important; color: white !important; }
+
+.tags-page a { color: #28a745 !important; text-decoration: none; }
+
+.tags-page a:hover { color: #1e7e34 !important; text-decoration: underline; }
+
+.badge-platform { background-color: #f34a4a !important; }
+
+.badge { padding: 0.42em 0.6em; border-radius: 0.35rem; font-size: 0.85rem; }
