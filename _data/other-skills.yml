@@ -1,38 +1,58 @@
 - name: Nmap (reconocimiento y enumeración)
-  percentage: 75
+  percentage: 80
   color: primary
 
 - name: Web Application Pentesting (Burp, Gobuster, Wfuzz)
   percentage: 70
   color: danger
 
-- name: Credential Attacks (Responder, Mimikatz)
+- name: Vulnerability Scanning (OpenVAS, Nessus)
+  percentage: 60
+  color: info
+
+- name: Credential Attacks (Hydra, Hashcat, John, Responder)
   percentage: 65
   color: secondary
 
-- name: Privilege Escalation (WinPEAS)
+- name: Windows Post-Exploitation (Mimikatz, WinPEAS)
+  percentage: 65
+  color: secondary
+
+- name: Linux Privilege Escalation
+  percentage: 65
+  color: secondary
+
+- name: Windows Privilege Escalation
   percentage: 65
   color: secondary
 
 - name: Metasploit Framework
-  percentage: 60
+  percentage: 65
   color: danger
+
+- name: Active Directory
+  percentage: 50
+  color: secondary
+
+- name: SMB / Windows Networking
+  percentage: 65
+  color: info
+
+- name: Network Analysis (Wireshark, tcpdump, tshark)
+  percentage: 70
+  color: info
+
+- name: Pivoting
+  percentage: 55
+  color: warning
 
 - name: Linux (CLI y administración)
   percentage: 80
   color: primary
 
 - name: Windows (entornos de laboratorio)
-  percentage: 65
-  color: info
-
-- name: Wireshark (análisis de tráfico)
   percentage: 70
   color: info
-
-- name: Active Directory (conocimientos básicos)
-  percentage: 60
-  color: secondary
 
 - name: Docker y virtualización
   percentage: 75
@@ -43,5 +63,9 @@
   color: secondary
 
 - name: Python (scripting)
+  percentage: 50
+  color: warning
+
+- name: Bash (scripting)
   percentage: 50
   color: warning

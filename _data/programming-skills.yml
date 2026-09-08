@@ -1,5 +1,5 @@
 - name: Python
-  percentage: 70
+  percentage: 60
   color: primary
 
 - name: Java
