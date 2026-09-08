@@ -62,6 +62,8 @@
   <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
     <div class="navbar-nav ml-auto"><a class="nav-item nav-link " href="/writeups/">Writeups</a>
 
+      <a class="nav-item nav-link active" href="/projects/">Projects</a>
+
       <a class="nav-item nav-link " href="/about/">About Me</a>
 
       
@@ -77,16 +79,144 @@
 </nav>
 
     
-<div class="card-columns m-3 mt-5">
 
-  <!-- Remote Projects -->
-  
 
-  <!-- Local Projects -->
-  
+
+
+
+
+
+
+<div class="row text-center mt-4 mb-4">
+
+  <div class="col">
+    <i class="fas fa-project-diagram fa-2x mb-2"></i>
+    <h2 class="mb-0">1</h2>
+    <small class="text-muted">Proyectos</small>
+  </div>
+
+  <div class="col">
+    <i class="fas fa-tools fa-2x mb-2"></i>
+    <h2 class="mb-0">5</h2>
+    <small class="text-muted">Tecnologías</small>
+  </div>
 
 </div>
 
+<div class="input-group mt-5 px-3">
+
+<input id="projects-search-input" type="text" class="form-control search-box" placeholder="Buscar proyectos...">
+
+<div class="input-group-append"> <span class="input-group-text border border-primary bg-primary text-white"> <i class="fas fa-search"></i> </span> </div>
+
+<button class="btn btn-outline-primary ml-1" onclick="location.href='/projects/categories/';">
+  <i class="fas fa-folder"></i>
+</button>
+
+<button class="btn btn-outline-primary ml-1 projects-tags-btn" onclick="location.href='/projects/tags/';">
+  <i class="fas fa-tags"></i>
+</button>
+
+</div>
+
+<ul class="px-3" id="projects-results-container"></ul>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-jekyll-search@latest/dest/simple-jekyll-search.min.js"></script>
+
+<script>
+  SimpleJekyllSearch({
+    searchInput: document.getElementById('projects-search-input'),
+    resultsContainer: document.getElementById('projects-results-container'),
+
+    searchResultTemplate: `
+      <li class="list-group-item">
+
+        <a href="{url}" class="font-weight-bold">
+          {title}
+        </a>
+
+        <small class="d-block text-muted">
+          <i class="far fa-calendar"></i> {date}
+        </small>
+
+        <div class="mt-2">
+          <small class="text-muted">
+            {tools}
+          </small>
+        </div>
+
+      </li>
+    `,
+
+    noResultsText: '<li class="list-group-item disabled">No se encontraron resultados</li>',
+    json: '/projects.json'
+  });
+</script>
+<div class="row">
+  
+
+ <div class="col-md-6 col-lg-4 mb-4">
+<div class="project card h-100 shadow-sm border-0">
+
+
+<img src="/assets/images/projects/hackermaster.png" class="card-img-top" alt="HackerMaster">
+
+
+<div class="card-body d-flex flex-column">
+
+<h5 class="card-title">
+  
+    <a href="/projects/hackermaster"
+       class="stretched-link text-decoration-none">
+      HackerMaster
+    </a>
+  
+</h5>
+
+<p class="card-text text-muted small">
+  Plataforma web de entrenamiento en ciberseguridad ofensiva basada en retos tipo CTF, con despliegue de máquinas vulnerables mediante Docker.
+</p>
+
+<div class="mt-auto">
+
+  
+    <small class="text-secondary">
+      <i class="far fa-calendar"></i> 20/05/2026
+    </small>
+  
+
+  <div class="mt-2">
+    
+      <span class="badge badge-pill text-primary border border-primary mr-1 mb-1">
+        Angular
+      </span>
+    
+      <span class="badge badge-pill text-primary border border-primary mr-1 mb-1">
+        Node.js
+      </span>
+    
+      <span class="badge badge-pill text-primary border border-primary mr-1 mb-1">
+        Express
+      </span>
+    
+      <span class="badge badge-pill text-primary border border-primary mr-1 mb-1">
+        MySQL
+      </span>
+    
+      <span class="badge badge-pill text-primary border border-primary mr-1 mb-1">
+        Docker
+      </span>
+    
+  </div>
+
+</div>
+
+</div>
+
+</div> </div>
+
+
+</div>
   </main>
   <footer class="mt-auto py-3 text-center">
 

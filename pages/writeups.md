@@ -2,7 +2,7 @@
 layout: default
 title: Writeups
 permalink: /writeups/
-weight: 2
+weight: 1
 ---
 
 {% include writeups/search.html %}

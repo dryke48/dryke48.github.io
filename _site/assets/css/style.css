@@ -465,13 +465,19 @@ body { font-family: "Poppins", sans-serif; }
 
 #attribution { display: none !important; }
 
+.badge { padding: 0.42em 0.6em; border-radius: 0.35rem; font-size: 0.85rem; }
+
+.navbar-nav .nav-link::after, .navbar-brand::after { background-color: #28a745; }
+
 .writeup-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
 
 .writeup-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); }
 
 .writeup-card .card-title a { color: #ffffff !important; text-decoration: none; transition: color 0.2s ease; }
 
-.writeup-card .card-title a:hover { color: #28a745 !important; /* tu verde oliva */ }
+[data-theme="light"] .writeup-card .card-title a { color: #000000 !important; }
+
+.writeup-card .card-title a:hover { color: #28a745 !important; }
 
 .writeup-card img { height: 180px; object-fit: cover; }
 
@@ -481,17 +487,51 @@ body { font-family: "Poppins", sans-serif; }
 
 #writeups-results-container .list-group-item a:hover { color: #28a745 !important; }
 
-.navbar-nav .nav-link::after { background-color: #28a745; }
-
-.navbar-brand::after { background-color: #28a745; }
-
-.bg-os { background-color: #28a745 !important; }
-
-#writeups-search-input + .input-group-append .input-group-text { background-color: #28a745 !important; border-color: #28a745 !important; color: white !important; }
+#writeups-search-input + .input-group-append .input-group-text { background-color: #28a745 !important; border-color: #28a745 !important; color: #ffffff !important; }
 
 #writeups-search-input + .input-group-append + button.btn-outline-primary { color: #28a745 !important; border-color: #28a745 !important; }
 
-#writeups-search-input + .input-group-append + button.btn-outline-primary:hover { background-color: #28a745 !important; color: white !important; }
+#writeups-search-input + .input-group-append + button.btn-outline-primary:hover { background-color: #28a745 !important; color: #ffffff !important; }
+
+#projects-container { margin-top: 2rem; }
+
+.project.card { transition: transform 0.2s ease, box-shadow 0.2s ease; overflow: hidden; border-radius: 0.5rem; }
+
+.project.card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important; }
+
+.project.card .card-title a { color: #ffffff !important; text-decoration: none; transition: color 0.2s ease; }
+
+[data-theme="light"] .project.card .card-title a { color: #000000 !important; }
+
+.project.card .card-title a:hover { color: #28a745 !important; }
+
+.project.card .card-img-top { height: 180px; object-fit: cover; border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem; }
+
+.project.card .badge { color: #28a745 !important; border-color: #28a745 !important; background-color: transparent; }
+
+#projects-search-input:focus { border-color: #28a745 !important; box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.15) !important; }
+
+#projects-search-input + .input-group-append .input-group-text { background-color: #28a745 !important; border-color: #28a745 !important; color: #ffffff !important; }
+
+#projects-search-input + .input-group-append + button.btn-outline-primary { color: #28a745 !important; border-color: #28a745 !important; }
+
+#projects-search-input + .input-group-append + button.btn-outline-primary:hover { background-color: #28a745 !important; color: #ffffff !important; }
+
+#projects-results-container li { border: 1px solid rgba(0, 0, 0, 0.1); margin-bottom: 8px; border-radius: 8px; }
+
+#projects-results-container .list-group-item a { color: #000000 !important; text-decoration: none; font-weight: 500; transition: color 0.2s ease; }
+
+#projects-results-container .list-group-item a:hover { color: #28a745 !important; }
+
+.projects-tags-btn { color: #28a745 !important; border-color: #28a745 !important; }
+
+.projects-tags-btn:hover { background-color: #28a745 !important; color: #ffffff !important; }
+
+.projects-tags-btn, .projects-tags-btn:focus, .projects-tags-btn:active { color: #28a745 !important; border-color: #28a745 !important; background-color: transparent !important; }
+
+.projects-tags-btn:hover { background-color: #28a745 !important; border-color: #28a745 !important; color: #ffffff !important; }
+
+.projects-tags-btn i { color: inherit !important; }
 
 .tags-page a { color: #28a745 !important; text-decoration: none; }
 
@@ -499,11 +539,16 @@ body { font-family: "Poppins", sans-serif; }
 
 .tags-page a::after { background-color: #28a745 !important; }
 
+.tags-page { margin-left: auto; margin-right: auto; }
+
+.tags-page ol { margin-bottom: 0; }
+
+.tags-page hr { margin-top: 1rem; margin-bottom: 1rem; }
+
+.bg-os { background-color: #28a745 !important; }
+
 .badge-platform { background-color: #f34a4a !important; }
 
-.badge { padding: 0.42em 0.6em; border-radius: 0.35rem; font-size: 0.85rem; }
-
-/* Timeline - color verde */
 .timeline-body::after { background-color: #28a745 !important; }
 
 .timeline-body .timeline-item::after { border-color: #28a745 !important; }

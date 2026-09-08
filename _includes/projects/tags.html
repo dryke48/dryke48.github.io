@@ -1,0 +1,67 @@
+<div class="tags-page">
+
+<!-- Collect technologies from all projects -->
+
+{%- assign tags = blank -%}
+
+{%- for project in site.projects -%}
+{%- assign project_tools = project.tools | join:'|' | append:'|' -%}
+
+{%- if project_tools != '|' -%}
+  {%- assign tags = tags | append:project_tools -%}
+{%- endif -%}
+
+{%- endfor -%}
+
+{%- assign tags = tags | split:'|' | uniq | sort -%}
+
+<!-- List technologies & related projects -->
+
+{% for tag in tags %}
+
+<div class="py-3">
+
+  <h4 id="{{ tag | slugify }}">{{ tag }}</h4>
+
+  <ol>
+
+    {% assign sorted_projects = site.projects | sort: "date" | reverse %}
+
+    {% for project in sorted_projects %}
+
+      {%- if project.tools contains tag -%}
+
+        <li>
+
+          {% if project.external_url %}
+            <a href="{{ project.external_url }}"
+               {% if site.open_new_tab %}target="_blank"{% endif %}>
+              {{ project.name }}
+            </a>
+          {% else %}
+            <a href="{{ project.url | relative_url }}">
+              {{ project.name }}
+            </a>
+          {% endif %}
+
+          {% if project.date %}
+            <small class="text-muted">
+              - {{ project.date | date: "%d/%m/%Y" }}
+            </small>
+          {% endif %}
+
+        </li>
+
+      {%- endif -%}
+
+    {% endfor %}
+
+  </ol>
+
+</div>
+
+<hr class="bg-light">
+
+{% endfor %}
+
+</div>

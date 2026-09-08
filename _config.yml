@@ -18,10 +18,11 @@ plugins:
 nav_exclude:                                            # The following paths are excluded from navbar
   - pages/tags.html
   - pages/writeups-tags.html
+  - pages/projects-tags.html
+  - pages/projects-categories.html
   - pages/404.html
   - pages/index.md
   - pages/blog.html
-  - pages/projects.html
 
 
 ### Author Info ###

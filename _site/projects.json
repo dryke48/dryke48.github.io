@@ -1,0 +1,12 @@
+[
+  
+    {
+      "title": "HackerMaster",
+      "date": "20/05/2026",
+      "category": "Development",
+      "description": "Plataforma web de entrenamiento en ciberseguridad ofensiva basada en retos tipo CTF, con despliegue de máquinas vulnerables mediante Docker.",
+      "tools": "Angular, Node.js, Express, MySQL, Docker",
+      "url": "/projects/hackermaster"
+    }
+  
+]

@@ -2,7 +2,7 @@
 layout: page
 title: About Me
 permalink: /about/
-weight: 4
+weight: 3
 ---
 
 # About Me

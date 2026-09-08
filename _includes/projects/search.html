@@ -1,0 +1,78 @@
+{% assign total_projects = site.projects.size %}
+
+{% assign project_tools = "" | split: "" %}
+
+{% for project in site.projects %}
+{% for tool in project.tools %}
+{% assign project_tools = project_tools | push: tool %}
+{% endfor %}
+{% endfor %}
+
+{% assign unique_tools = project_tools | uniq | sort %}
+{% assign total_tools = unique_tools.size %}
+
+<div class="row text-center mt-4 mb-4">
+
+  <div class="col">
+    <i class="fas fa-project-diagram fa-2x mb-2"></i>
+    <h2 class="mb-0">{{ total_projects }}</h2>
+    <small class="text-muted">Proyectos</small>
+  </div>
+
+  <div class="col">
+    <i class="fas fa-tools fa-2x mb-2"></i>
+    <h2 class="mb-0">{{ total_tools }}</h2>
+    <small class="text-muted">Tecnologías</small>
+  </div>
+
+</div>
+
+<div class="input-group mt-5 px-3">
+
+<input id="projects-search-input" type="text" class="form-control search-box" placeholder="Buscar proyectos...">
+
+<div class="input-group-append"> <span class="input-group-text border border-primary bg-primary text-white"> <i class="fas fa-search"></i> </span> </div>
+
+<button class="btn btn-outline-primary ml-1" onclick="location.href='{{ '/projects/categories/' | relative_url }}';">
+  <i class="fas fa-folder"></i>
+</button>
+
+<button class="btn btn-outline-primary ml-1 projects-tags-btn" onclick="location.href='{{ '/projects/tags/' | relative_url }}';">
+  <i class="fas fa-tags"></i>
+</button>
+
+</div>
+
+<ul class="px-3" id="projects-results-container"></ul>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-jekyll-search@latest/dest/simple-jekyll-search.min.js"></script>
+
+<script>
+  SimpleJekyllSearch({
+    searchInput: document.getElementById('projects-search-input'),
+    resultsContainer: document.getElementById('projects-results-container'),
+
+    searchResultTemplate: `
+      <li class="list-group-item">
+
+        <a href="{url}" class="font-weight-bold">
+          {title}
+        </a>
+
+        <small class="d-block text-muted">
+          <i class="far fa-calendar"></i> {date}
+        </small>
+
+        <div class="mt-2">
+          <small class="text-muted">
+            {tools}
+          </small>
+        </div>
+
+      </li>
+    `,
+
+    noResultsText: '<li class="list-group-item disabled">No se encontraron resultados</li>',
+    json: '{{ "/projects.json" | relative_url }}'
+  });
+</script>

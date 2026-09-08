@@ -1,0 +1,53 @@
+<div class="tags-page">
+
+{% assign categories = "" | split: "" %}
+
+{% for project in site.projects %}
+{% if project.category %}
+{% assign categories = categories | push: project.category %}
+{% endif %}
+{% endfor %}
+
+{% assign categories = categories | uniq | sort %}
+
+{% for category in categories %}
+
+<div class="py-3">
+
+  <h4 id="{{ category | slugify }}">{{ category }}</h4>
+
+  <ol>
+
+    {% assign sorted_projects = site.projects | sort: "date" | reverse %}
+
+    {% for project in sorted_projects %}
+
+      {% if project.category == category %}
+
+        <li>
+
+          <a href="{{ project.url | relative_url }}">
+            {{ project.name }}
+          </a>
+
+          {% if project.date %}
+            <small class="text-muted">
+              - {{ project.date | date: "%d/%m/%Y" }}
+            </small>
+          {% endif %}
+
+        </li>
+
+      {% endif %}
+
+    {% endfor %}
+
+  </ol>
+
+</div>
+
+<hr class="bg-light">
+
+{% endfor %}
+
+</div>
